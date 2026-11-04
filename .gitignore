@@ -1,16 +1,25 @@
-```gitignore
 # Archivos temporales de Python
 __pycache__/
-*.pyc
+*.py[cod]
 
-# Entorno virtual
+# Entornos virtuales
 env/
 venv/
 .venv/
+
+# Configuraciones locales y credenciales
+.env
+.env.*
+!.env.example
 
 # Archivos y datos locales
 anexos/
 datos/
 *.pdf
-.env
-```
+
+# Configuración del editor
+.vscode/
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db

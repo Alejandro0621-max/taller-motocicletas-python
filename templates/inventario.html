@@ -4,19 +4,25 @@
 
 {% block header %}Gestión de Inventario{% endblock %}
 
+{% block estilos %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/inventario.css') }}">
+{% endblock %}
+
 {% block content %}
 <h2>Registro de Inventario</h2>
 <div class="modulo-container">
 
     <!-- BARRA SUPERIOR DE ACCIONES -->
     <div class="acciones-bar">
-        <button class="btn btn-primary">+ Agregar Producto</button>
+        <button type="button" class="btn btn-primary" onclick="abrirModal('modalProducto')">
+            + Agregar Producto
+        </button>
         <div class="buscador">
-            <input type="text" placeholder="Buscar por Codigo">
+            <input type="text" id="buscarRepuesto" placeholder="Buscar por nombre">
         </div>
     </div>
 
-    <!-- TARJETA CON LA TABLA DE FACTURAS -->
+    <!-- TARJETA CON LA TABLA DE REPUESTOS -->
     <div class=" tarjeta-tabla">
         <div class="tarjeta-encabezado">
             <h3>Listado de Inventario</h3>
@@ -33,31 +39,164 @@
                         <th>Valor</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody id="listaRepuestos">
+                    {% for repuesto in repuestos %}
                     <tr>
-                        <td><strong>A001</strong></td>
-                        <td>Filtro Aire</td>
-                        <td>10</td>
-                        <td>5</td>
-                        <td>15000</td>
+                        <td><strong>{{ repuesto.codigo }}</strong></td>
+                        <td>{{ repuesto.nombre }}</td>
+                        <td>{{ repuesto.stock }}</td>
+                        <td>{{ repuesto.minimo }}</td>
+                        <td>${{ "{:,.2f}".format(repuesto.valor) }}</td>
                     </tr>
+                    {% else %}
                     <tr>
-                        <td><strong>A002</strong></td>
-                        <td>Filtro Aceite</td>
-                        <td>25</td>
-                        <td>5</td>
-                        <td>20000</td>
-                    <tr>
-                        <td><strong>A003</strong></td>
-                        <td>Kit Arrastre</td>
-                        <td>4</td>
-                        <td>2</td>
-                        <td>150000</td>
+                        <td colspan="5">No hay repuestos registrados.</td>
                     </tr>
+                    {% endfor %}
                 </tbody>
             </table>
         </div>
     </div>
 
 </div>
+
+<!-- MODAL INGRESO DE PRODUCTOS -->
+
+<div id="modalProducto" class="modal-overlay">
+    <div class="modal-contenido">
+
+        <div class="modal-header">
+            <h3>Gestión de Inventario</h3>
+
+            <button type="button" class="btn-cerrar" onclick="cerrarModal('modalProducto')">
+                &times;
+            </button>
+        </div>
+
+        <div class="modal-body">
+
+            <!-- AGREGACION DE PRODUCTOS -->
+            <div class="opciones-inventario">
+                <button type="button" id="btnNuevoProducto" class="btn btn-primary"
+                    onclick="mostrarFormulario('nuevo')">
+                    Nuevo producto
+                </button>
+
+                <button type="button" id="btnActualizarStock" class="btn" onclick="mostrarFormulario('stock')">
+                    Actualizar stock
+                </button>
+            </div>
+
+            <!-- FORMULARIO DE NUEVO PRODUCTO -->
+            <form id="formNuevoProducto">
+
+                <div class="form-row">
+                    <div class="form-grupo">
+                        <label for="codigo">Código</label>
+                        <input type="text" id="codigo" name="codigo" required>
+                    </div>
+
+                    <div class="form-grupo">
+                        <label for="nombre">Nombre</label>
+                        <input type="text" id="nombre" name="nombre" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-grupo">
+                        <label for="categoria">Categoría</label>
+                        <select id="categoria" name="id_categoria" required>
+                            <option value="">Seleccionar categoría</option>
+
+                            {% for categoria in categorias %}
+                            <option value="{{ categoria.id_categoria }}">
+                                {{ categoria.nombre }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-grupo">
+                        <label for="valor">Valor unitario</label>
+                        <input type="number" id="valor" name="valor" min="0" step="0.01" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-grupo">
+                        <label for="stock">Stock inicial</label>
+                        <input type="number" id="stock" name="stock" min="0" required>
+                    </div>
+
+                    <div class="form-grupo">
+                        <label for="minimo">Stock mínimo</label>
+                        <input type="number" id="minimo" name="minimo" min="1" value="1" required>
+                    </div>
+                </div>
+
+                <div class="form-grupo">
+                    <label for="descripcion">Descripción</label>
+                    <textarea id="descripcion" name="descripcion" rows="3"></textarea>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit">
+                        Registrar producto
+                    </button>
+                </div>
+
+            </form>
+
+            <!-- FORMULARIO DE ACTUALIZACION DE STOCK -->
+            <form id="formActualizarStock" hidden>
+
+                <div class="form-grupo">
+                    <label for="codigoStock">Código del producto</label>
+
+                    <div class="form-row">
+                        <input type="text" id="codigoStock" name="codigo" required>
+
+                        <button type="button" id="btnBuscarProducto">
+                            Buscar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- INFORMACION DE PRODUCTO ENCONTRADO -->
+                <div id="informacionProducto" hidden>
+
+                    <div class="form-grupo">
+                        <label>Producto encontrado</label>
+                        <input type="text" id="nombreProducto" readonly>
+                    </div>
+
+                    <div class="form-grupo">
+                        <label>Stock actual</label>
+                        <input type="text" id="stockActual" readonly>
+                    </div>
+
+                    <div class="form-grupo">
+                        <label for="cantidadIngreso">
+                            Cantidad que ingresa
+                        </label>
+
+                        <input type="number" id="cantidadIngreso" name="cantidad" min="1" required>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="submit">
+                            Actualizar stock
+                        </button>
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+<script src="{{ url_for('static', filename='js/modales.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/inventario.js') }}" defer></script>
+
 {% endblock %}

@@ -49,6 +49,7 @@ body {
     flex: 1;
     padding: 20px;
     background-color: #ffffff;
+    text-align: center;
 }
 
 .menu-desplegable {
@@ -86,9 +87,7 @@ body {
     transform: scale(0.98);
 }
 
-.informacion-principal{
-text-align: center;
-}
+
 
 /* ==========================================
    ESTILOS PARA MÓDULOS Y TABLAS (FACTURACIÓN)
