@@ -1,6 +1,5 @@
-
+# GESTIONA LAS RUTAS PARA LA PAGINA DE REPUESTOS
 from flask import Blueprint, render_template, request
-
 from data.repuestos import (
     consultar_repuestos,
     consultar_categorias,

@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+
+{% block title %}Consultar Clientes{% endblock %}
+
+{% block header %}Directorio de Clientes{% endblock %}
+
+{% block content %}
+
+<div class="modulo-container">
+
+    <!-- ENCABEZADO -->
+    <div>
+        <h2>Directorio de Clientes</h2>
+        <p>Consulta y administra los clientes registrados.</p>
+    </div>
+
+    <!-- BUSCADOR -->
+    <div class="acciones-bar">
+
+        <div class="buscador">
+            <input type="text" id="buscarCliente" placeholder="Buscar por nombre o documento..." autocomplete="off">
+        </div>
+
+    </div>
+
+    <!-- TABLA -->
+    <div class="tarjeta-tabla">
+
+        <div class="tarjeta-encabezado">
+            <h3>Clientes registrados</h3>
+        </div>
+
+        <div class="tabla-responsive">
+
+            <table class="tabla-custom">
+
+                <thead>
+                    <tr>
+                        <th>Documento</th>
+                        <th>Nombre</th>
+                        <th>Correo electrónico</th>
+                        <th>Teléfono</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tablaClientes">
+
+                    {% for cliente in clientes %}
+
+                    <tr class="fila-cliente">
+                        <td>
+                            {{ cliente.tipo_documento }}
+                            {{ cliente.documento }}
+                        </td>
+
+                        <td>{{ cliente.nombre }}</td>
+
+                        <td>{{ cliente.correo }}</td>
+
+                        <td>{{ cliente.telefono }}</td>
+
+                        <td>
+
+                            <button type="button" class="btn-accion btn-editar" data-id="{{ cliente.id_cliente }}"
+                                data-tipo-documento="{{ cliente.tipo_documento }}"
+                                data-documento="{{ cliente.documento }}" data-nombre="{{ cliente.nombre }}"
+                                data-correo="{{ cliente.correo }}" data-telefono="{{ cliente.telefono }}"
+                                title="Editar cliente">
+                                Editar
+                            </button>
+
+                            {#
+                            Enlace al historial pendiente de implementar.
+                            #}
+
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="5">
+                            No hay clientes registrados.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p id="sinResultados" hidden>
+            No se encontraron clientes con ese criterio de búsqueda.
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- MODAL DE EDICIÓN DE CLIENTE -->
+<div class="modal-overlay" id="modalEditarCliente">
+
+    <div class="modal-contenido">
+
+        <div class="modal-header">
+            <h2>Editar cliente</h2>
+
+            <button type="button" id="btnCerrarEdicion" class="btn-modal-cerrar">
+                &times;
+            </button>
+        </div>
+
+        <form id="formEditarCliente">
+
+            <div class="modal-body">
+
+                <input type="hidden" id="editarIdCliente" name="id_cliente">
+
+                <div class="form-grupo">
+                    <label for="editarTipoDocumento">
+                        Tipo de documento
+                    </label>
+
+                    <input type="text" id="editarTipoDocumento" readonly>
+                </div>
+
+                <div class="form-grupo">
+                    <label for="editarDocumento">
+                        Número de documento
+                    </label>
+
+                    <input type="text" id="editarDocumento" readonly>
+                </div>
+
+                <div class="form-grupo">
+                    <label for="editarNombre">
+                        Nombre completo
+                    </label>
+
+                    <input type="text" id="editarNombre" readonly>
+                </div>
+
+                <div class="form-grupo">
+                    <label for="editarCorreo">
+                        Correo electrónico
+                    </label>
+
+                    <input type="email" id="editarCorreo" name="correo" required>
+                </div>
+
+                <div class="form-grupo">
+                    <label for="editarTelefono">
+                        Teléfono
+                    </label>
+
+                    <input type="text" id="editarTelefono" name="telefono" required>
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button" id="btnCancelarEdicion" class="btn-modal-cancelar">
+                    Cancelar
+                </button>
+
+                <button type="submit" class="btn-modal-guardar">
+                    Guardar cambios
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/consultar_clientes.js') }}"></script>
+{% endblock %}

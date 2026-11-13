@@ -196,7 +196,8 @@
         </div>
     </div>
 </div>
-<script src="{{ url_for('static', filename='js/modales.js') }}" defer></script>
-<script src="{{ url_for('static', filename='js/inventario.js') }}" defer></script>
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/inventario.js') }}"></script>
+{% endblock %}
 
 {% endblock %}

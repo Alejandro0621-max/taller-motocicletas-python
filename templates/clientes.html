@@ -1,3 +1,4 @@
+
 {% extends 'base.html' %}
 
 {% block title %}Clientes - Sistema de Gestión{% endblock %}
@@ -5,53 +6,208 @@
 {% block header %}Directorio de Clientes{% endblock %}
 
 {% block content %}
+
 <div class="hub-container">
-    
-    <!-- RECUADRO PRINCIPAL CENTRAL -->
+
     <div class="tarjeta-hub">
-        
-        <!-- ENCABEZADO Y VISUAL DEL MÓDULO -->
+
+        <!-- ENCABEZADO -->
         <div class="hub-header">
-            <div class="hub-icono">👤​</div>
+            <div class="hub-icono">👤</div>
             <h2>Gestión de Clientes</h2>
             <p>Selecciona la operación que deseas realizar en el sistema</p>
         </div>
 
-        <!-- TARJETAS DE ACCIÓN PRINCIPALES (BOTONES) -->
+        <!-- ACCIONES PRINCIPALES -->
         <div class="hub-grid-acciones">
-            
-            <a href="#" class="tarjeta-opcion opcion-crear">
+
+            <button type="button"
+                    class="tarjeta-opcion opcion-crear"
+                    id="btnAbrirRegistro">
+
                 <div class="opcion-icono">➕</div>
+
                 <div class="opcion-info">
                     <h3>Registrar Nuevo Cliente</h3>
-                    <p>Ingresa una nuevo cliente al sistema vinculándola a un cliente.</p>
+                    <p>Ingresa un nuevo cliente al sistema.</p>
                 </div>
-                <span class="flecha-accion">➔</span>
-            </a>
 
-            <a href="#" class="tarjeta-opcion opcion-consultar">
+                <span class="flecha-accion">➔</span>
+
+            </button>
+
+
+            <a href="{{ url_for('clientes.directorio_clientes') }}"
+               class="tarjeta-opcion opcion-consultar">
+
                 <div class="opcion-icono">🔍</div>
+
                 <div class="opcion-info">
                     <h3>Consultar / Buscar Cliente</h3>
-                    <p>Busca por documento o nombre para ver su historial y servicios.</p>
+                    <p>Busca clientes y actualiza su información de contacto.</p>
                 </div>
+
                 <span class="flecha-accion">➔</span>
+
             </a>
 
         </div>
 
-        <!-- PIE INFORMATIVO PARA QUE NO SE VEA VACÍO -->
+        <!-- INFORMACIÓN DEL SISTEMA -->
         <div class="hub-footer">
+
             <div class="info-item">
                 <span class="info-label">Total en Sistema:</span>
-                <strong>124 Clientes</strong>
+                <strong>{{ total_clientes }} Clientes</strong>
             </div>
-            <div class="info-separador">•</div>
-            
-            </div>
+
         </div>
 
     </div>
 
 </div>
+
+<!-- Modal registro Clientes -->
+
+<div id="modalRegistroCliente" class="modal-overlay">
+
+    <div class="modal-contenido">
+
+        <div class="modal-header">
+
+            <h3>👤 Registrar Nuevo Cliente</h3>
+
+            <button type="button"
+                    class="btn-cerrar"
+                    id="btnCerrarRegistro">
+                &times;
+            </button>
+
+        </div>
+
+
+        <form id="formNuevoCliente" class="modal-body">
+
+            <!-- NOMBRE -->
+            <div class="form-grupo">
+
+                <label for="nombre">Nombre completo:</label>
+
+                <input type="text"
+                       id="nombre"
+                       name="nombre"
+                       maxlength="60"
+                       placeholder="Ingrese el nombre completo"
+                       required>
+
+            </div>
+
+
+            <!-- DOCUMENTO -->
+            <div class="form-row">
+
+                <div class="form-grupo">
+
+                    <label for="tipo_documento">Tipo de documento:</label>
+
+                    <select id="tipo_documento"
+                            name="tipo_documento"
+                            required>
+
+                        <option value="CC" selected>
+                            Cédula de ciudadanía
+                        </option>
+
+                        <option value="CE">
+                            Cédula de extranjería
+                        </option>
+
+                        <option value="NIT">
+                            NIT
+                        </option>
+
+                        <option value="TI">
+                            Tarjeta de identidad
+                        </option>
+
+                        <option value="PP">
+                            Pasaporte
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-grupo">
+
+                    <label for="documento">Número de documento:</label>
+
+                    <input type="text"
+                           id="documento"
+                           name="documento"
+                           maxlength="20"
+                           placeholder="Número de documento"
+                           required>
+
+                </div>
+
+            </div>
+
+
+            <!-- CORREO -->
+            <div class="form-grupo">
+
+                <label for="correo">Correo electrónico:</label>
+
+                <input type="email"
+                       id="correo"
+                       name="correo"
+                       maxlength="60"
+                       placeholder="ejemplo@correo.com"
+                       required>
+
+            </div>
+
+
+            <!-- TELÉFONO -->
+            <div class="form-grupo">
+
+                <label for="telefono">Teléfono:</label>
+
+                <input type="tel"
+                       id="telefono"
+                       name="telefono"
+                       maxlength="15"
+                       placeholder="Número de contacto">
+
+            </div>
+
+
+            <!-- BOTONES -->
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-cancelar"
+                        id="btnCancelarRegistro">
+                    Cancelar
+                </button>
+
+                <button type="submit"
+                        class="btn btn-guardar">
+                    Guardar Cliente
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/clientes.js') }}"></script>
 {% endblock %}

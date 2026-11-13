@@ -1,6 +1,7 @@
-from flask import Flask, render_template, abort, request
-from data.repuestos import consultar_repuestos, consultar_categorias, consulta_repuesto_codigo, registrar_repuesto, actualizar_stock
+from flask import Flask, render_template, abort, url_for
 from routes.repuestos import repuestos_bp
+from routes.servicios import servicios_bp
+from routes.clientes import clientes_bp
 
 
 
@@ -8,6 +9,8 @@ app = Flask(__name__)
 
 # Registrar los grupos de rutas
 app.register_blueprint(repuestos_bp)
+app.register_blueprint(servicios_bp)
+app.register_blueprint(clientes_bp, url_prefix='/clientes')
 
 
 # Diccionario de menú lateral
@@ -22,8 +25,20 @@ paginas = {
 }
 
 
+# Menú lateral dinámico
 @app.context_processor
 def inject_menu():
+
+    paginas = {
+        url_for('ver_pagina', pagina='factura'): 'Facturación',
+        url_for('ver_pagina', pagina='orden_servicio'): 'Orden de Servicio',
+        url_for('clientes.inicio_clientes'): 'Clientes',
+        url_for('ver_pagina', pagina='motos'): 'Motocicletas',
+        url_for('ver_pagina', pagina='inventario'): 'Inventario',
+        url_for('ver_pagina', pagina='servicios'): 'Servicios',
+        url_for('index'): 'Salir'
+    }
+
     return dict(lista_menu=paginas)
 
 

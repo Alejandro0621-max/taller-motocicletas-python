@@ -2,7 +2,7 @@
 
 {% block title %}Servicios - Sistema de Gestión{% endblock %}
 
-{% block header %}Gestion de Serviciosl{% endblock %}
+{% block header %}Gestion de Servicios{% endblock %}
 
 {% block content %}
 <h2>Consulta de Servicios</h2>
@@ -10,13 +10,15 @@
 
     <!-- BARRA SUPERIOR DE ACCIONES -->
     <div class="acciones-bar">
-        <button class="btn btn-primary">+ Agregar Servicio</button>
+        <button type="button" class="btn btn-primary" onclick="abrirModal('modalServicio')">
+            + Agregar Servicio
+        </button>
         <div class="buscador">
-            <input type="text" placeholder="Buscar por Codigo">
+            <input type="text" id="buscarServicio" placeholder="Buscar por nombre">
         </div>
     </div>
 
-    <!-- TARJETA CON LA TABLA DE FACTURAS -->
+    <!-- TARJETA CON LA TABLA DE SERVICIOS -->
     <div class=" tarjeta-tabla">
         <div class="tarjeta-encabezado">
             <h3>Listado de Servicios</h3>
@@ -29,27 +31,88 @@
                         <th>Codigo</th>
                         <th>Nombre</th>
                         <th>Valor</th>
+                        <th>Descripción</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody id="listaServicios">
+                    {% for servicio in servicios %}
                     <tr>
-                        <td><strong>A001</strong></td>
-                        <td>Cambio de Llanta</td>
-                        <td>5000</td>
+                        <td><strong>{{ servicio.codigo }}</strong></td>
+                        <td>{{ servicio.nombre }}</td>
+                        <td>${{ "{:,.2f}".format(servicio.valor) }}</td>
+                        <td>{{ servicio.descripcion }}</td>
                     </tr>
+                    {% else %}
                     <tr>
-                        <td><strong>A002</strong></td>
-                        <td>Cambio de Aceite</td>
-                        <td>3000</td>
-                    <tr>
-                        <td><strong>A003</strong></td>
-                        <td>Cambio de Kit Arrastre</td>
-                        <td>10000</td>
+                        <td colspan="4">No hay Servicios registrados.</td>
                     </tr>
+                    {% endfor %}
                 </tbody>
             </table>
         </div>
     </div>
 
 </div>
+
+
+<!-- MODAL INGRESO DE SERVICIOS -->
+
+<div id="modalServicio" class="modal-overlay">
+    <div class="modal-contenido">
+
+        <div class="modal-header">
+            <h3>Gestión de Servicios</h3>
+
+            <button type="button" class="btn-cerrar" onclick="cerrarModal('modalServicio')">
+                &times;
+            </button>
+        </div>
+
+        <div class="modal-body">
+
+            <!-- FORMULARIO DE NUEVO SERVICIO -->
+            <form id="formNuevoServicio">
+
+                <div class="form-row">
+                    <div class="form-grupo">
+                        <label for="codigoServicio">Código</label>
+                        <input type="text" id="codigoServicio" name="codigo" maxlength="13" required>
+                    </div>
+
+                    <div class="form-grupo">
+                        <label for="nombreServicio">Nombre</label>
+                        <input type="text" id="nombreServicio" name="nombre" maxlength="60" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+
+                    <div class="form-grupo">
+                        <label for="valorServicio">Valor Servicio</label>
+                        <input type="number" id="valorServicio" name="valor" min="0" max="9999999999.99" step="0.01"
+                            required>
+                    </div>
+                </div>
+
+                <div class="form-grupo">
+                    <label for="descripcionServicio">Descripción</label>
+                    <textarea id="descripcionServicio" name="descripcion" maxlength="150" rows="3"></textarea>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit">
+                        Registrar Servicio
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/servicios.js') }}"></script>
+{% endblock %}
+
 {% endblock %}
