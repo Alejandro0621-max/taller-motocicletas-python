@@ -8,7 +8,7 @@ def consultar_servicios():
         cursor = conexion.cursor()
 
         cursor.execute("""
-            SELECT codigo, nombre, valor, descripcion
+            SELECT id_servicio, codigo, nombre, valor, descripcion
             FROM Servicios
             ORDER BY nombre
         """)

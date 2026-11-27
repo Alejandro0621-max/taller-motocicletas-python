@@ -1,77 +1,390 @@
 {% extends 'base.html' %}
 
-{% block title %}Crear Orden{% endblock %}
+{% block title %}Crear orden de servicio{% endblock %}
+{% block header %}Órdenes de Servicio{% endblock %}
 
-{% block header %}Nueva Orden de Servicio{% endblock %}
+{% block estilos %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ordenes.css') }}">
+{% endblock %}
 
 {% block content %}
-    <h2>Registro de Facturas</h2>
-    <div class="modulo-container">
-    
-    <!-- BARRA SUPERIOR DE ACCIONES -->
-    <div class="acciones-bar">
-        <button class="btn btn-primary">+ Nueva Factura</button>
-        <div class="buscador">
-            <input type="text" placeholder="Buscar por cliente o N° de factura...">
-        </div>
-    </div>
 
-    <!-- TARJETA CON LA TABLA DE FACTURAS -->
-    <div class="tarjeta-tabla">
-        <div class="tarjeta-encabezado">
-            <h3>Listado de Facturas Registradas</h3>
-        </div>
-        
-        <div class="tabla-responsive">
-            <table class="tabla-custom">
-                <thead>
-                    <tr>
-                        <th>N° Factura</th>
-                        <th>Fecha</th>
-                        <th>Cliente</th>
-                        <th>Total</th>
-                        <th>Estado</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><strong>FAC-001</strong></td>
-                        <td>05/10/2026</td>
-                        <td>Carlos Mendoza</td>
-                        <td>$ 350.000</td>
-                        <td><span class="badge badge-pagado">Pagado</span></td>
-                        <td>
-                            <button class="btn-accion" title="Ver detalles">👁️</button>
-                            <button class="btn-accion" title="Imprimir">🖨️</button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td><strong>FAC-002</strong></td>
-                        <td>04/10/2026</td>
-                        <td>María Fernanda López</td>
-                        <td>$ 180.000</td>
-                        <td><span class="badge badge-pendiente">Pendiente</span></td>
-                        <td>
-                            <button class="btn-accion" title="Ver detalles">👁️</button>
-                            <button class="btn-accion" title="Imprimir">🖨️</button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td><strong>FAC-003</strong></td>
-                        <td>02/10/2026</td>
-                        <td>Taller Motos Pro S.A.S.</td>
-                        <td>$ 1.250.000</td>
-                        <td><span class="badge badge-anulado">Anulado</span></td>
-                        <td>
-                            <button class="btn-accion" title="Ver detalles">👁️</button>
-                            <button class="btn-accion" title="Imprimir">🖨️</button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
+<div class="factura-page">
 
+    <div class="factura-documento">
+
+        <div class="factura-cabecera">
+            <div class="empresa-info">
+                <h2>ORDEN DE SERVICIO</h2>
+                <p>Registro de ingreso de motocicleta</p>
+            </div>
+
+            <div class="numero-factura">
+                <strong>Nueva orden</strong>
+                <span>El número se asignará al guardar</span>
+            </div>
+        </div>
+
+        <!-- ETAPA 1: IDENTIFICAR CLIENTE -->
+        <section class="orden-seccion" id="seccionCliente">
+
+            <h3>1. Identificación del cliente</h3>
+
+            <div class="orden-busqueda-cliente">
+
+                <div class="campo-formulario">
+                    <label for="tipoDocumento">Tipo de documento</label>
+                    <select id="tipoDocumento">
+                        <option value="CC">Cédula de ciudadanía</option>
+                        <option value="CE">Cédula de extranjería</option>
+                        <option value="NIT">NIT</option>
+                        <option value="TI">Tarjeta de identidad</option>
+                        <option value="PAS">Pasaporte</option>
+                    </select>
+                </div>
+
+                <div class="campo-formulario">
+                    <label for="documento">Número de documento</label>
+                    <input type="text" id="documento" placeholder="Número de documento" required>
+                </div>
+
+                <button type="button" class="btn-factura btn-agregar" id="btnConsultarCliente">
+                    Consultar cliente
+                </button>
+
+            </div>
+
+            <div id="datosCliente" class="datos-cliente-orden oculto">
+                <h4>Datos del cliente</h4>
+
+                <p><strong>Nombre:</strong> <span id="clienteNombre"></span></p>
+                <p><strong>Documento:</strong> <span id="clienteDocumento"></span></p>
+                <p><strong>Correo:</strong> <span id="clienteCorreo"></span></p>
+                <p><strong>Teléfono:</strong> <span id="clienteTelefono"></span></p>
+            </div>
+
+            <p id="mensajeCliente" class="mensaje-orden"></p>
+
+        </section>
+
+        <!-- ETAPA 2: SELECCIONAR MOTOCICLETA -->
+        <section class="orden-seccion oculto" id="seccionMoto">
+
+            <h3>2. Selección de motocicleta</h3>
+
+            <div class="campo-formulario">
+                <label for="selectMoto">Motocicleta del cliente</label>
+
+                <select id="selectMoto">
+                    <option value="">Selecciona una motocicleta</option>
+                </select>
+            </div>
+
+            <div id="datosMoto" class="datos-moto-orden oculto">
+
+                <p><strong>Placa:</strong> <span id="motoPlaca"></span></p>
+                <p><strong>Marca:</strong> <span id="motoMarca"></span></p>
+                <p><strong>Modelo:</strong> <span id="motoModelo"></span></p>
+                <p><strong>Año:</strong> <span id="motoAnio"></span></p>
+                <p><strong>Cilindraje:</strong> <span id="motoCilindraje"></span></p>
+                <p><strong>Color:</strong> <span id="motoColor"></span></p>
+
+            </div>
+
+            <button type="button" class="btn-factura btn-agregar" id="btnAgregarMoto">
+                Registrar motocicleta
+            </button>
+
+            <button type="button" class="btn-factura btn-guardar" id="btnContinuarOrden" disabled>
+                Continuar
+            </button>
+
+        </section>
+
+        <!-- ETAPA 3: DOCUMENTO DE ORDEN -->
+        <form id="formOrden" class="oculto">
+
+            <div class="orden-seccion">
+
+                <h3>3. Información de la orden</h3>
+
+                <div class="factura-identificacion">
+
+                    <div class="campo-formulario">
+                        <label for="tipoOrden">Tipo de orden</label>
+                        <select id="tipoOrden" required>
+                            <option value="">Selecciona el tipo</option>
+                            <option value="Comun">Común</option>
+                            <option value="Garantia">Garantía</option>
+                            <option value="Promo">Promoción</option>
+                        </select>
+                    </div>
+
+                    <div class="campo-formulario">
+                        <label>Fecha de ingreso</label>
+                        <input type="text" value="Automática al guardar" disabled>
+                    </div>
+
+                    <div class="campo-formulario">
+                        <label>Estado inicial</label>
+                        <input type="text" value="Ingresada" disabled>
+                    </div>
+
+                </div>
+
+                <div class="datos-documento">
+                    <h4>Cliente y motocicleta</h4>
+
+                    <div class="datos-cliente">
+                        <p><strong>Cliente:</strong> <span id="resumenCliente"></span></p>
+                        <p><strong>Documento:</strong> <span id="resumenDocumento"></span></p>
+                    </div>
+
+                    <div class="datos-moto">
+                        <p><strong>Motocicleta:</strong> <span id="resumenMoto"></span></p>
+                        <p><strong>Placa:</strong> <span id="resumenPlaca"></span></p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- SERVICIOS -->
+            <div class="orden-seccion">
+
+                <div class="detalle-titulo">
+                    <h3>4. Servicios solicitados</h3>
+
+                    <button type="button" class="btn-factura btn-agregar" id="btnAgregarServicio">
+                        + Agregar servicio
+                    </button>
+                </div>
+
+                <div class="tabla-factura-scroll">
+                    <table class="tabla-factura">
+                        <thead>
+                            <tr>
+                                <th>Servicio</th>
+                                <th>Mecánico</th>
+                                <th>Valor</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tablaServicios">
+                        </tbody>
+                    </table>
+                </div>
+
+                <p id="mensajeServicios" class="mensaje-detalle">
+                    Agrega los servicios que requiere la motocicleta.
+                </p>
+
+                <div class="resumen-factura">
+                    <div class="resumen-fila resumen-total">
+                        <span>Total servicios</span>
+                        <strong id="totalServicios">$0</strong>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- OBSERVACIONES -->
+            <div class="orden-seccion">
+
+                <h3>5. Observaciones de ingreso</h3>
+
+                <div class="campo-formulario">
+                    <textarea id="observaciones" rows="4"
+                        placeholder="Describe las condiciones de ingreso o novedades de la motocicleta..."></textarea>
+                </div>
+
+            </div>
+
+            <div class="factura-acciones">
+
+                <button type="button" class="btn-factura btn-cancelar" id="btnVolverSeleccion">
+                    Volver
+                </button>
+
+                <button type="submit" class="btn-factura btn-guardar" id="btnGuardarOrden">
+                    Guardar orden
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
 </div>
+
+
+<!-- MODAL REGISTRO CLIENTE -->
+<div id="modalCliente" class="modal-overlay">
+
+    <div class="modal-contenido">
+
+        <div class="modal-header">
+            <h3>Registrar cliente</h3>
+            <button type="button" class="btn-cerrar" onclick="cerrarModal('modalCliente')">×</button>
+        </div>
+
+        <form id="formCliente">
+
+            <div class="modal-body">
+
+                <p>El cliente no se encuentra registrado. Completa sus datos para continuar.</p>
+
+                <div class="form-grupo">
+                    <label for="nuevoNombre">Nombre completo</label>
+                    <input type="text" id="nuevoNombre" required maxlength="60">
+                </div>
+
+                <div class="form-grupo">
+                    <label for="nuevoTipoDocumento">Tipo de documento</label>
+                    <select id="nuevoTipoDocumento" required>
+                        <option value="CC">Cédula de ciudadanía</option>
+                        <option value="CE">Cédula de extranjería</option>
+                        <option value="NIT">NIT</option>
+                        <option value="TI">Tarjeta de identidad</option>
+                        <option value="PAS">Pasaporte</option>
+                    </select>
+                </div>
+
+                <div class="form-grupo">
+                    <label for="nuevoDocumento">Número de documento</label>
+                    <input type="text" id="nuevoDocumento" required maxlength="20">
+                </div>
+
+                <div class="form-grupo">
+                    <label for="nuevoCorreo">Correo electrónico</label>
+                    <input type="email" id="nuevoCorreo" required maxlength="60">
+                </div>
+
+                <div class="form-grupo">
+                    <label for="nuevoTelefono">Teléfono</label>
+                    <input type="text" id="nuevoTelefono" maxlength="15">
+                </div>
+
+                <p id="mensajeModalCliente" class="mensaje-orden"></p>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button" class="btn btn-secondary" onclick="cerrarModal('modalCliente')">
+                    Cancelar
+                </button>
+
+                <button type="submit" class="btn btn-primary">
+                    Registrar cliente
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+
+<!-- MODAL REGISTRO MOTOCICLETA -->
+<div id="modalMoto" class="modal-overlay">
+
+    <div class="modal-contenido modal-moto">
+
+        <div class="modal-header">
+            <h3>Registrar motocicleta</h3>
+            <button type="button" class="btn-cerrar" onclick="cerrarModal('modalMoto')">×</button>
+        </div>
+
+        <form id="formMoto">
+
+            <div class="modal-body">
+
+                <p>Registra la motocicleta y quedará asociada al cliente consultado.</p>
+
+                <div class="formulario-moto">
+
+                    <div class="form-grupo">
+                        <label for="motoNuevaMarca">Marca</label>
+                        <input type="text" id="motoNuevaMarca" required maxlength="60">
+                    </div>
+
+                    <div class="form-grupo">
+                        <label for="motoNuevoModelo">Modelo</label>
+                        <input type="text" id="motoNuevoModelo" maxlength="40">
+                    </div>
+
+                    <div class="form-grupo">
+                        <label for="motoNuevoAnio">Año</label>
+                        <input type="number" id="motoNuevoAnio" min="1900" max="2100" required>
+                    </div>
+
+                    <div class="form-grupo">
+                        <label for="motoNuevaPlaca">Placa</label>
+                        <input type="text" id="motoNuevaPlaca" required maxlength="10">
+                    </div>
+
+                    <div class="form-grupo">
+                        <label for="motoNuevoCilindraje">Cilindraje</label>
+                        <input type="number" id="motoNuevoCilindraje" required min="1">
+                    </div>
+
+                    <div class="form-grupo">
+                        <label for="motoNuevoChasis">Chasis</label>
+                        <input type="text" id="motoNuevoChasis" maxlength="20">
+                    </div>
+
+                    <div class="form-grupo">
+                        <label for="motoNuevoColor">Color</label>
+                        <input type="text" id="motoNuevoColor" maxlength="20">
+                    </div>
+
+                </div>
+
+                <p id="mensajeModalMoto" class="mensaje-orden"></p>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button" class="btn btn-secondary" onclick="cerrarModal('modalMoto')">
+                    Cancelar
+                </button>
+
+                <button type="submit" class="btn btn-primary">
+                    Registrar motocicleta
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+
+<script id="datosServicios" type="application/json">
+    {{ servicios | tojson }}
+</script>
+
+<script id="datosMecanicos" type="application/json">
+    {{ mecanicos | tojson }}
+</script>
+
+<script>
+    window.ordenUrls = {
+        consultarCliente: "{{ url_for('ordenes.api_consultar_cliente') }}",
+        registrarCliente: "{{ url_for('ordenes.api_registrar_cliente') }}",
+        registrarMoto: "{{ url_for('ordenes.api_registrar_moto') }}",
+        registrarOrden: "{{ url_for('ordenes.api_registrar_orden') }}",
+        listadoOrdenes: "{{ url_for('ordenes.orden_servicio') }}"
+    };
+</script>
+
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/crear_orden.js') }}" defer></script>
 {% endblock %}

@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+
+{% block title %}Editar orden de servicio{% endblock %}
+{% block header %}Órdenes de Servicio{% endblock %}
+
+{% block estilos %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ordenes.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="factura-page">
+
+    <form class="factura-documento" id="formEditarOrden">
+
+        <!-- ENCABEZADO -->
+        <header class="factura-cabecera">
+
+            <div class="empresa-info">
+                <h2>ORDEN DE SERVICIO</h2>
+                <p>Servicio técnico para motocicletas</p>
+                <p>Registro y seguimiento de mantenimiento</p>
+            </div>
+
+            <div class="factura-identificacion">
+
+                <h1>ORDEN</h1>
+
+                <div class="numero-factura">
+                    <span>Número de orden</span>
+                    <strong>{{ orden.numero_orden }}</strong>
+                </div>
+
+                <div class="campo-fecha">
+                    <label>Fecha de ingreso</label>
+                    <input type="text"
+                        value="{{ orden.fecha_ingreso.strftime('%d/%m/%Y') if orden.fecha_ingreso else '' }}" readonly>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- INFORMACIÓN GENERAL -->
+        <section class="factura-datos">
+
+            <!-- CLIENTE -->
+            <div class="datos-cliente">
+
+                <h3>Datos del cliente</h3>
+
+                <label>Cliente</label>
+                <input type="text" value="{{ orden.cliente }}" readonly>
+
+                <label>Documento</label>
+                <input type="text" value="{{ orden.tipo_documento }} {{ orden.documento }}" readonly>
+
+                <label>Teléfono de contacto</label>
+                <input type="text" value="{{ orden.telefono or 'No registrado' }}" readonly>
+
+            </div>
+
+
+            <!-- INFORMACIÓN DE LA ORDEN -->
+            <div class="datos-documento">
+
+                <h3>Información de la orden</h3>
+
+                <label>Motocicleta</label>
+                <input type="text" value="{{ orden.marca }} {{ orden.modelo or '' }}" readonly>
+
+                <label>Placa</label>
+                <input type="text" value="{{ orden.placa }}" readonly>
+
+                <label for="tipoOrden">Tipo de orden</label>
+                <select id="tipoOrden" {% if orden.estado in ['Finalizada', 'Entregada' ] %}disabled{% endif %}>
+                    <option value="Comun" {% if orden.tipo=='Comun' %}selected{% endif %}>Común</option>
+                    <option value="Garantia" {% if orden.tipo=='Garantia' %}selected{% endif %}>Garantía</option>
+                    <option value="Promo" {% if orden.tipo=='Promo' %}selected{% endif %}>Promoción</option>
+                </select>
+
+                <label for="estadoOrden">Estado</label>
+                <select id="estadoOrden">
+                    <option value="Ingresada" {% if orden.estado=='Ingresada' %}selected{% endif %}>Ingresada</option>
+                    <option value="En revision" {% if orden.estado=='En revision' %}selected{% endif %}>En revisión
+                    </option>
+                    <option value="Pausa" {% if orden.estado=='Pausa' %}selected{% endif %}>Pausa</option>
+                    <option value="Finalizada" {% if orden.estado=='Finalizada' %}selected{% endif %}>Finalizada
+                    </option>
+                    <option value="Entregada" {% if orden.estado=='Entregada' %}selected{% endif %}>Entregada</option>
+                </select>
+
+            </div>
+
+        </section>
+
+
+        <!-- DETALLE DE SERVICIOS -->
+        <section class="factura-detalle">
+
+            <div class="detalle-titulo">
+
+                <h3>Detalle de servicios</h3>
+
+                <button type="button" class="btn-factura btn-agregar" id="btnAgregarServicio">
+                    + Agregar servicio
+                </button>
+
+            </div>
+
+
+            <div class="tabla-factura-scroll">
+
+                <table class="tabla-factura">
+
+                    <thead>
+                        <tr>
+                            <th>Línea</th>
+                            <th>Servicio</th>
+                            <th>Mecánico</th>
+                            <th>Valor</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tablaServicios">
+                        <!-- Las filas se cargan con JavaScript -->
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p id="mensajeServicios" class="mensaje-detalle"></p>
+
+        </section>
+
+
+        <!-- PIE DE ORDEN -->
+        <footer class="factura-pie">
+
+            <div class="observaciones">
+
+                <label for="observaciones">Observaciones</label>
+
+                <textarea id="observaciones" rows="4"
+                    placeholder="Información adicional...">{{ orden.observaciones or '' }}</textarea>
+
+                <p>
+                    Información registrada durante el ingreso y revisión
+                    de la motocicleta.
+                </p>
+
+            </div>
+
+
+            <div class="resumen-factura">
+
+                <div class="resumen-fila resumen-total">
+                    <span>Total servicios</span>
+                    <strong id="totalServicios">$0</strong>
+                </div>
+
+            </div>
+
+        </footer>
+
+
+        <!-- ACCIONES -->
+        <div class="factura-acciones">
+
+            <a href="{{ url_for('ordenes.orden_servicio') }}" class="btn-factura btn-cancelar">
+                Cancelar
+            </a>
+
+            <button type="submit" class="btn-factura btn-guardar" id="btnGuardarCambios">
+                Guardar cambios
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- DATOS PARA JAVASCRIPT -->
+<script id="datosOrden" type="application/json">
+    {{ orden | tojson }}
+</script>
+
+<script id="datosDetalles" type="application/json">
+    {{ detalles | tojson }}
+</script>
+
+<script id="datosServicios" type="application/json">
+    {{ servicios | tojson }}
+</script>
+
+<script id="datosMecanicos" type="application/json">
+    {{ mecanicos | tojson }}
+</script>
+
+<script>
+    window.editarOrdenUrls = {
+        listadoOrdenes: "{{ url_for('ordenes.orden_servicio') }}",
+        actualizar: "{{ url_for('ordenes.api_actualizar_orden', id_ordenservicio=orden.id_ordenservicio)}}"
+    };
+</script>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/editar_orden.js') }}" defer></script>
+{% endblock %}

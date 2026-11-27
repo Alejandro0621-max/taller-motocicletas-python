@@ -35,6 +35,8 @@ def registrar():
     telefono = request.form.get('telefono')
 
     try:
+        nombre = nombre.strip().capitalize()
+        correo = correo.replace(" ", "").lower()
         registrar_cliente(
             nombre,
             tipo_documento,

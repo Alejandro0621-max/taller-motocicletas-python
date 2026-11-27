@@ -1,0 +1,197 @@
+/* Secciones de la orden */
+.orden-seccion {
+    padding: 22px 0;
+    border-bottom: 1px solid #ddd;
+}
+
+.orden-seccion h3 {
+    margin-bottom: 18px;
+    color: #333;
+}
+
+.oculto {
+    display: none !important;
+}
+
+/* Campos */
+.campo-formulario {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 15px;
+}
+
+.campo-formulario label {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.campo-formulario input,
+.campo-formulario select,
+.campo-formulario textarea,
+.orden-busqueda-cliente input,
+.orden-busqueda-cliente select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font: inherit;
+    box-sizing: border-box;
+}
+
+.campo-formulario textarea {
+    resize: vertical;
+}
+
+/* Búsqueda de cliente */
+.orden-busqueda-cliente {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 15px;
+    align-items: end;
+}
+
+.datos-cliente-orden,
+.datos-moto-orden {
+    margin-top: 18px;
+    padding: 16px;
+    background: #f7f7f7;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
+.datos-cliente-orden h4 {
+    margin-top: 0;
+}
+
+.datos-cliente-orden p,
+.datos-moto-orden p {
+    margin: 7px 0;
+}
+
+/* Identificación de la orden */
+.factura-identificacion {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.datos-documento {
+    margin-top: 20px;
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
+.datos-documento h4 {
+    margin-top: 0;
+}
+
+.datos-documento p {
+    margin: 7px 0;
+}
+
+/* Detalle de servicios */
+.detalle-titulo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.tabla-factura select {
+    width: 100%;
+    min-width: 120px;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.btn-eliminar-servicio {
+    padding: 7px 10px;
+    border: none;
+    border-radius: 4px;
+    background: #b83232;
+    color: white;
+    cursor: pointer;
+}
+
+.btn-eliminar-servicio:hover {
+    background: #922525;
+}
+
+/* Mensajes */
+.mensaje-orden {
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+.mensaje-error {
+    color: #b83232;
+}
+
+.mensaje-exito {
+    color: #247a42;
+}
+
+/* Adaptación a pantallas pequeñas */
+@media (max-width: 700px) {
+    .orden-busqueda-cliente,
+    .factura-identificacion {
+        grid-template-columns: 1fr;
+    }
+
+    .detalle-titulo {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .modal-acciones {
+        flex-direction: column;
+    }
+}
+
+/* Modal de motocicletas */
+.modal-moto {
+    width: min(650px, calc(100% - 30px));
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Formulario en dos columnas */
+.formulario-moto {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 18px;
+}
+
+.formulario-moto .form-grupo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 5px;
+}
+
+.formulario-moto input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Adaptación para móviles */
+@media (max-width: 550px) {
+    .formulario-moto {
+        grid-template-columns: 1fr;
+    }
+}
+
+.input-valor-servicio {
+    width: 110px;
+    min-width: 90px;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    text-align: right;
+    box-sizing: border-box;
+}

@@ -1,3 +1,4 @@
+
 {% extends 'base.html' %}
 
 {% block title %}Orden de Servicio - Sistema de Gestión{% endblock %}
@@ -5,77 +6,274 @@
 {% block header %}Órdenes de Servicio{% endblock %}
 
 {% block content %}
-    <h2>Registro de Ordenes de Servicio</h2>
-    <div class="modulo-container">
+
+<h2>Registro de Órdenes de Servicio</h2>
+
+<div class="modulo-container">
 
     <!-- BARRA SUPERIOR DE ACCIONES -->
     <div class="acciones-bar">
-        <button class="btn btn-primary">+ Nueva Orden</button>
+
+        <a href="{{ url_for('ordenes.crear_orden') }}" class="btn btn-primary">
+            + Nueva Orden
+        </a>
+
         <div class="buscador">
-            <input type="text" placeholder="Buscar por Placa o Mecanico...">
-        </div>
-    </div>
-
-    <!-- TARJETA CON LA TABLA DE FACTURAS -->
-    <div class=" tarjeta-tabla">
-            <div class="tarjeta-encabezado">
-                <h3>Listado de Facturas Registradas</h3>
-            </div>
-
-            <div class="tabla-responsive">
-                <table class="tabla-custom">
-                    <thead>
-                        <tr>
-                            <th>N° Orden</th>
-                            <th>Fecha Ingreso</th>
-                            <th>Fecha Salida</th>
-                            <th>Mecanico</th>
-                            <th>Moto</th>
-                            <th>Estado</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><strong>ORD-001</strong></td>
-                            <td>05/10/2026</td>
-                            <td>05/10/2026</td>
-                            <td>Carlos Mendoza</td>
-                            <td>UQD09D</td>
-                            <td><span class="badge badge-pagado">Ingresado</span></td>
-                            <td>
-                                <button class="btn-accion" title="Ver detalles">👁️</button>
-                                <button class="btn-accion" title="Imprimir">🖨️</button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td><strong>ORD-002</strong></td>
-                            <td>04/10/2026</td>
-                            <td>04/10/2026</td>
-                            <td>María Fernanda López</td>
-                            <td>HTM03L</td>
-                            <td><span class="badge badge-pendiente">En Reparacion</span></td>
-                            <td>
-                                <button class="btn-accion" title="Ver detalles">👁️</button>
-                                <button class="btn-accion" title="Imprimir">🖨️</button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td><strong>ORD-003</strong></td>
-                            <td>02/10/2026</td>
-                            <td>02/10/2026</td>
-                            <td>Carlos Mendoza</td>
-                            <td>PYT00N</td>
-                            <td><span class="badge badge-anulado">Entregada</span></td>
-                            <td>
-                                <button class="btn-accion" title="Ver detalles">👁️</button>
-                                <button class="btn-accion" title="Imprimir">🖨️</button>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+            <input type="text" placeholder="Buscar por Placa o Mecánico...">
         </div>
 
     </div>
-    {% endblock %}
+
+
+    <!-- TABLA DE ÓRDENES -->
+    <div class="tarjeta-tabla">
+
+        <div class="tarjeta-encabezado">
+            <h3>Listado de Órdenes Registradas</h3>
+        </div>
+
+        <div class="tabla-responsive">
+
+            <table class="tabla-custom">
+
+                <thead>
+                    <tr>
+                        <th>N° Orden</th>
+                        <th>Fecha Ingreso</th>
+                        <th>Fecha Salida</th>
+                        <th>Propietario</th>
+                        <th>Moto</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for orden in ordenes %}
+
+                    <tr>
+
+                        <td>
+                            <strong>{{ orden.numero_orden }}</strong>
+                        </td>
+
+                        <td>
+                            {{ orden.fecha_ingreso.strftime('%d/%m/%Y') }}
+                        </td>
+
+                        <td>
+                            {% if orden.fecha_salida %}
+                                {{ orden.fecha_salida.strftime('%d/%m/%Y') }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ orden.propietario or 'Sin propietario registrado' }}
+                        </td>
+
+                        <td>
+                            {{ orden.marca }} {{ orden.modelo }}
+                            <br>
+                            <strong>{{ orden.placa }}</strong>
+                        </td>
+
+                        <td>
+                            {{ orden.estado }}
+                        </td>
+
+                        <td>
+
+                            <button
+                                type="button"
+                                class="btn-accion btn-ver-orden"
+                                data-id="{{ orden.id_ordenservicio }}"
+                                data-url="{{ url_for('ordenes.consultar_orden', id_ordenservicio=orden.id_ordenservicio) }}"
+                                title="Ver detalles">
+
+                                Ver
+
+                            </button>
+
+                            <button
+                                type="button"
+                                class="btn-accion"
+                                title="Imprimir">
+
+                                🖨️
+
+                            </button>
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="7">
+                            No hay órdenes de servicio registradas.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ==========================================
+     MODAL: CONSULTAR ORDEN DE SERVICIO
+     ========================================== -->
+
+<div id="modalDetalleOrden" class="modal-overlay">
+
+    <div class="modal-contenido">
+
+        <!-- ENCABEZADO -->
+        <div class="modal-header">
+
+            <div>
+                <h3>📋 Detalle de la Orden</h3>
+
+                <span id="detalleEstado">
+                    —
+                </span>
+            </div>
+
+            <button
+                type="button"
+                class="btn-cerrar"
+                onclick="cerrarModal('modalDetalleOrden')">
+
+                &times;
+
+            </button>
+
+        </div>
+
+
+        <!-- CUERPO -->
+        <div class="modal-body">
+
+            <!-- INFORMACIÓN GENERAL -->
+            <div class="form-row">
+
+                <div class="form-grupo">
+
+                    <label>Número de orden:</label>
+
+                    <span id="detalleNumeroOrden">
+                        —
+                    </span>
+
+                </div>
+
+                <div class="form-grupo">
+
+                    <label>Placa:</label>
+
+                    <span id="detallePlaca">
+                        —
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- SERVICIOS ASOCIADOS -->
+            <div class="detalle-servicios">
+
+                <h4>Servicios asociados</h4>
+
+                <div class="tabla-responsive">
+
+                    <table class="tabla-custom">
+
+                        <thead>
+
+                            <tr>
+                                <th>Código</th>
+                                <th>Servicio</th>
+                                <th>Mecánico</th>
+                                <th>Valor</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="detalleServicios">
+
+                            <tr>
+                                <td colspan="4">
+                                    No hay servicios para mostrar.
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+            <!-- OBSERVACIONES -->
+            <div class="form-grupo">
+
+                <label>Observaciones:</label>
+
+                <p id="detalleObservaciones">
+                    —
+                </p>
+
+            </div>
+
+
+            <!-- ACCIONES -->
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-cancelar"
+                    onclick="cerrarModal('modalDetalleOrden')">
+
+                    Cerrar
+
+                </button>
+
+                <button
+                    type="button"
+                    id="btnEditarOrden"
+                    class="btn btn-guardar">
+
+                    Editar orden
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script src="{{ url_for('static', filename='js/ordenes.js') }}"></script>
+
+{% endblock %}

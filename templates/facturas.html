@@ -1,0 +1,158 @@
+
+{% extends "base.html" %}
+
+{% block title %}Facturación{% endblock %}
+
+{% block content %}
+
+<div class="modulo-container">
+
+    <div class="acciones-bar">
+
+        <div>
+            <h2>Gestión de Facturación</h2>
+            <p>Consulta y administra las prefacturas y facturas.</p>
+        </div>
+
+        <a
+            href="{{ url_for('facturas.crear_factura') }}"
+            class="btn btn-primary"
+        >
+            + Crear prefactura
+        </a>
+
+    </div>
+
+    <div class="buscador">
+        <input
+            type="text"
+            id="buscarFactura"
+            placeholder="Buscar por factura o cliente..."
+        >
+    </div>
+
+    <div class="tarjeta-tabla">
+
+        <div class="tarjeta-encabezado">
+            <h3>Documentos registrados</h3>
+        </div>
+
+        <div class="tabla-responsive">
+
+            <table class="tabla-custom">
+
+                <thead>
+                    <tr>
+                        <th>Documento</th>
+                        <th>Fecha</th>
+                        <th>Cliente</th>
+                        <th>Total</th>
+                        <th>Estado</th>
+                        <th>Pago</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tablaFacturas">
+
+                    {% for factura in facturas %}
+
+                    <tr>
+
+                        <td>
+                            {% if factura.factura %}
+                                {{ factura.factura }}
+                            {% else %}
+                                PREF-{{ "%06d"|format(factura.id_venta) }}
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ factura.fecha.strftime('%d/%m/%Y') if factura.fecha else '' }}
+                        </td>
+
+                        <td>{{ factura.cliente }}</td>
+
+                        <td>
+                            ${{ "{:,.2f}".format(factura.total) }}
+                        </td>
+
+                        <td>
+
+                            {% if factura.estado == 'factura' %}
+                                <span class="badge badge-pagado">
+                                    Factura
+                                </span>
+
+                            {% elif factura.estado == 'prefactura' %}
+                                <span class="badge badge-pendiente">
+                                    Prefactura
+                                </span>
+
+                            {% else %}
+                                <span class="badge badge-anulado">
+                                    Anulada
+                                </span>
+                            {% endif %}
+
+                        </td>
+
+                        <td>{{ factura.pago }}</td>
+
+                        <td>
+
+                            <a
+                                class="btn-accion"
+                                href="{{ url_for('facturas.ver_factura', id_venta=factura.id_venta) }}"
+                                title="Consultar"
+                            >
+                                Ver
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="7">
+                            No hay documentos registrados.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+document.getElementById("buscarFactura").addEventListener(
+    "input",
+    function () {
+
+        const texto = this.value.toLowerCase();
+
+        document.querySelectorAll(
+            "#tablaFacturas tr"
+        ).forEach(fila => {
+
+            fila.style.display =
+                fila.textContent.toLowerCase().includes(texto)
+                ? ""
+                : "none";
+
+        });
+
+    }
+);
+</script>
+
+{% endblock %}

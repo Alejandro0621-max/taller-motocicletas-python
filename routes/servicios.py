@@ -14,9 +14,9 @@ def servicios():
     lista_servicios = consultar_servicios()
 
     return render_template(
-        "Servicios.html",
+        "servicios.html",
         servicios=lista_servicios,
-        pagina_actual="Servicios"
+        pagina_actual="servicios"
     )
 
 

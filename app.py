@@ -2,7 +2,9 @@ from flask import Flask, render_template, abort, url_for
 from routes.repuestos import repuestos_bp
 from routes.servicios import servicios_bp
 from routes.clientes import clientes_bp
-
+from routes.motos import motos_bp
+from routes.ordenes import ordenes_bp
+from routes.facturas import facturas_bp
 
 
 app = Flask(__name__)
@@ -11,6 +13,9 @@ app = Flask(__name__)
 app.register_blueprint(repuestos_bp)
 app.register_blueprint(servicios_bp)
 app.register_blueprint(clientes_bp, url_prefix='/clientes')
+app.register_blueprint(motos_bp, url_prefix='/motos')
+app.register_blueprint(ordenes_bp, url_prefix='/orden_servicio')
+app.register_blueprint(facturas_bp)
 
 
 # Diccionario de menú lateral
@@ -30,10 +35,10 @@ paginas = {
 def inject_menu():
 
     paginas = {
-        url_for('ver_pagina', pagina='factura'): 'Facturación',
-        url_for('ver_pagina', pagina='orden_servicio'): 'Orden de Servicio',
+        url_for('facturas.listar_facturas'): 'Facturación',
+        url_for('ordenes.orden_servicio'): 'Orden de Servicio',
         url_for('clientes.inicio_clientes'): 'Clientes',
-        url_for('ver_pagina', pagina='motos'): 'Motocicletas',
+        url_for('motos.motos'): 'Motocicletas',
         url_for('ver_pagina', pagina='inventario'): 'Inventario',
         url_for('ver_pagina', pagina='servicios'): 'Servicios',
         url_for('index'): 'Salir'
@@ -58,15 +63,6 @@ def ver_pagina(pagina):
         pagina_actual=pagina
     )
 
-
-@app.route("/crear_factura")
-def crear_factura():
-    return render_template("crear_factura.html")
-
-
-@app.route("/crear_orden")
-def crear_orden():
-    return render_template("crear_orden.html")
 
 
 if __name__ == "__main__":
