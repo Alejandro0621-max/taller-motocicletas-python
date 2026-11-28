@@ -80,6 +80,7 @@ En SQL Server, ejecutar los scripts en el siguiente orden:
 
 1. `database/base_taller.sql`
 2. `database/primer_insert.sql`
+3. `database/Disparadores_inventario.sql`
 
 Configurar en `conexion.py` el nombre del servidor SQL Server correspondiente al equipo.
 
@@ -100,3 +101,4 @@ El proyecto se encuentra en etapa de desarrollo. Su arquitectura separa las ruta
 ## Autor
 
 Proyecto de aprendizaje y aplicación práctica de desarrollo web con Python y bases de datos.
+Alejandro Ramirez
