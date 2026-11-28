@@ -127,4 +127,37 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
+    
+    // BUSCADOR DE ÓRDENES DE SERVICIO
+
+    const buscadorOrdenes = document.getElementById("buscarOrdenes");
+
+    if (buscadorOrdenes) {
+
+        buscadorOrdenes.addEventListener("input", function () {
+
+            const texto = this.value
+                .trim()
+                .toLowerCase();
+
+            const filas = document.querySelectorAll(
+                ".tarjeta-tabla tbody tr"
+            );
+
+            filas.forEach(function (fila) {
+
+                const contenido = fila.textContent.toLowerCase();
+
+                fila.style.display = contenido.includes(texto)
+                    ? ""
+                    : "none";
+
+            });
+
+        });
+
+    }
+
+
 });
+

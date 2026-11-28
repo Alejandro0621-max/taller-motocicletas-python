@@ -1,11 +1,10 @@
-
 from conexion import obtener_conexion
 from decimal import Decimal, InvalidOperation
 
 
 # CONSULTAR CLIENTES, VENDEDORES Y REPUESTOS
 
-def consultar_catalogos_factura():
+def consultar_catalogos_factura(id_venta=None):
 
     conexion = obtener_conexion()
 
@@ -49,17 +48,38 @@ def consultar_catalogos_factura():
             for fila in cursor.fetchall()
         ]
 
-        cursor.execute("""
-            SELECT
-                id_repuesto,
-                codigo,
-                nombre,
-                stock,
-                valor
-            FROM Repuestos
-            WHERE stock > 0
-            ORDER BY nombre
-        """)
+        if id_venta is None:
+
+            cursor.execute("""
+                SELECT
+                    id_repuesto,
+                    codigo,
+                    nombre,
+                    stock,
+                    valor
+                FROM Repuestos
+                WHERE stock > 0
+                ORDER BY nombre
+            """)
+
+        else:
+
+            cursor.execute("""
+                SELECT
+                    id_repuesto,
+                    codigo,
+                    nombre,
+                    stock,
+                    valor
+                FROM Repuestos
+                WHERE stock > 0
+                   OR id_repuesto IN (
+                        SELECT id_repuesto
+                        FROM Detalle_venta
+                        WHERE id_venta = ?
+                   )
+                ORDER BY nombre
+            """, (id_venta,))
 
         repuestos = [
             dict(zip(
@@ -79,16 +99,16 @@ def consultar_catalogos_factura():
         conexion.close()
 
 
-# CONSULTAR ÓRDENES DISPONIBLES PARA FACTURACIÓN
+# CONSULTAR ÓRDENES DISPONIBLES PARA FACTURACIÓN 
 
-def consultar_ordenes_disponibles():
+def consultar_ordenes_disponibles(id_venta_actual=None):
 
     conexion = obtener_conexion()
 
     try:
         cursor = conexion.cursor()
 
-        cursor.execute("""
+        consulta = """
             SELECT
                 os.id_ordenservicio,
                 m.propietario_id AS id_cliente,
@@ -115,10 +135,24 @@ def consultar_ordenes_disponibles():
                   SELECT 1
                   FROM Ventas v
                   WHERE v.id_ordenservicio = os.id_ordenservicio
+                    {excepto_actual}
               )
 
             ORDER BY os.fecha_ingreso DESC
-        """)
+        """
+
+        if id_venta_actual is None:
+
+            cursor.execute(consulta.format(excepto_actual=""))
+
+        else:
+
+            cursor.execute(
+                consulta.format(
+                    excepto_actual="AND v.id_venta <> ?"
+                ),
+                (id_venta_actual,)
+            )
 
         columnas = [
             col[0] for col in cursor.description
@@ -229,16 +263,18 @@ def registrar_cliente_factura(datos):
 def validar_detalles_repuestos(cursor, detalles):
 
     detalles_validados = []
+    repuestos_vistos = set()
 
     for detalle in detalles:
 
         try:
             id_repuesto = int(detalle["id_repuesto"])
             cantidad = int(detalle["cantidad"])
+            valor_aplicado = Decimal(str(detalle["valor"]))
 
-        except (KeyError, TypeError, ValueError):
+        except (KeyError, TypeError, ValueError, InvalidOperation):
             raise ValueError(
-                "Hay un repuesto o una cantidad inválida."
+                "Hay un repuesto, una cantidad o un valor inválido."
             )
 
         if cantidad <= 0:
@@ -246,12 +282,31 @@ def validar_detalles_repuestos(cursor, detalles):
                 "La cantidad debe ser mayor que cero."
             )
 
+        if not valor_aplicado.is_finite() or valor_aplicado < 0:
+            raise ValueError(
+                "El valor del repuesto no puede ser negativo o inválido."
+            )
+
+        if valor_aplicado.as_tuple().exponent < -2:
+            raise ValueError(
+                "El valor no puede tener más de dos decimales."
+            )
+
+        if valor_aplicado > Decimal("9999999999.99"):
+            raise ValueError(
+                "El valor del repuesto supera el máximo permitido."
+            )
+
+        if id_repuesto in repuestos_vistos:
+            raise ValueError(
+                "Un repuesto no puede aparecer más de una vez "
+                "en el mismo documento."
+            )
+
+        repuestos_vistos.add(id_repuesto)
+
         cursor.execute("""
-            SELECT
-                codigo,
-                nombre,
-                stock,
-                valor
+            SELECT nombre, stock
             FROM Repuestos
             WHERE id_repuesto = ?
         """, (id_repuesto,))
@@ -263,7 +318,7 @@ def validar_detalles_repuestos(cursor, detalles):
                 "Uno de los repuestos seleccionados no existe."
             )
 
-        codigo, nombre, stock, valor = repuesto
+        nombre, stock = repuesto
 
         if cantidad > stock:
             raise ValueError(
@@ -274,7 +329,7 @@ def validar_detalles_repuestos(cursor, detalles):
         detalles_validados.append({
             "id_repuesto": id_repuesto,
             "cantidad": cantidad,
-            "valor": Decimal(str(valor))
+            "valor": valor_aplicado
         })
 
     return detalles_validados
@@ -286,7 +341,9 @@ def validar_encabezado_factura(
     cursor,
     id_cliente,
     id_vendedor,
-    id_ordenservicio=None
+    id_ordenservicio=None,
+    id_venta_actual=None,
+    validar_estado_orden=True
 ):
 
     cursor.execute("""
@@ -298,15 +355,17 @@ def validar_encabezado_factura(
     if cursor.fetchone() is None:
         raise ValueError("El cliente seleccionado no existe.")
 
-    cursor.execute("""
-        SELECT 1
-        FROM Vendedores
-        WHERE id_vendedor = ?
-          AND estado = 1
-    """, (id_vendedor,))
+    if id_vendedor is not None:
 
-    if cursor.fetchone() is None:
-        raise ValueError("El vendedor seleccionado no está activo.")
+        cursor.execute("""
+            SELECT 1
+            FROM Vendedores
+            WHERE id_vendedor = ?
+              AND estado = 1
+        """, (id_vendedor,))
+
+        if cursor.fetchone() is None:
+            raise ValueError("El vendedor seleccionado no está activo.")
 
     if id_ordenservicio:
 
@@ -330,20 +389,33 @@ def validar_encabezado_factura(
                 "La orden no pertenece al cliente seleccionado."
             )
 
-        if orden[1] not in ("Finalizada", "Entregada"):
+        if validar_estado_orden and orden[1] not in (
+            "Finalizada", "Entregada"
+        ):
             raise ValueError(
                 "La orden todavía no está disponible para facturación."
             )
 
-        cursor.execute("""
-            SELECT 1
-            FROM Ventas
-            WHERE id_ordenservicio = ?
-        """, (id_ordenservicio,))
+        if id_venta_actual is None:
+
+            cursor.execute("""
+                SELECT 1
+                FROM Ventas
+                WHERE id_ordenservicio = ?
+            """, (id_ordenservicio,))
+
+        else:
+
+            cursor.execute("""
+                SELECT 1
+                FROM Ventas
+                WHERE id_ordenservicio = ?
+                  AND id_venta <> ?
+            """, (id_ordenservicio, id_venta_actual))
 
         if cursor.fetchone() is not None:
             raise ValueError(
-                "Esta orden ya está asociada a una venta."
+                "Esta orden ya está asociada a otra venta."
             )
 
 
@@ -471,6 +543,174 @@ def registrar_prefactura(datos):
 
         return id_venta
 
+    except Exception:
+        conexion.rollback()
+        raise
+
+    finally:
+        conexion.close()
+
+
+# ACTUALIZAR PREFACTURA
+
+def actualizar_prefactura(id_venta, datos):
+
+    conexion = obtener_conexion()
+
+    try:
+        cursor = conexion.cursor()
+
+        # 1. Bloquear la venta durante la transacción para que no pueda
+        #    confirmarse ni anularse mientras se edita.
+
+        cursor.execute("""
+            SELECT estado
+            FROM Ventas WITH (UPDLOCK, ROWLOCK)
+            WHERE id_venta = ?
+        """, (id_venta,))
+
+        fila = cursor.fetchone()
+
+        if fila is None:
+            raise ValueError("La venta solicitada no existe.")
+
+        if fila[0] != "prefactura":
+            raise ValueError(
+                "Solo se pueden editar prefacturas. Las facturas "
+                "confirmadas y anuladas son únicamente de consulta."
+            )
+
+        # 2. Leer y normalizar los datos recibidos.
+
+        try:
+            id_cliente = int(datos["id_cliente"])
+
+        except (KeyError, TypeError, ValueError):
+            raise ValueError("Debes seleccionar un cliente.")
+
+        id_ordenservicio = datos.get("id_ordenservicio")
+
+        if id_ordenservicio:
+            try:
+                id_ordenservicio = int(id_ordenservicio)
+            except (TypeError, ValueError):
+                raise ValueError("La orden de servicio no es válida.")
+        else:
+            id_ordenservicio = None
+
+        detalles = datos.get("detalles", [])
+
+        if not isinstance(detalles, list):
+            raise ValueError("Los repuestos recibidos no son válidos.")
+
+        observaciones = (datos.get("observaciones") or "").strip()
+
+        if len(observaciones) > 500:
+            raise ValueError(
+                "Las observaciones no pueden superar 500 caracteres."
+            )
+
+        # 3. Validar cliente y orden (sin exigir estado de la orden y
+        #    ignorando esta misma venta al buscar duplicados).
+
+        validar_encabezado_factura(
+            cursor,
+            id_cliente,
+            None,
+            id_ordenservicio,
+            id_venta_actual=id_venta,
+            validar_estado_orden=False
+        )
+
+        # 4. Conservar el valor unitario de los repuestos que ya estaban.
+
+        cursor.execute("""
+            SELECT id_repuesto, valor
+            FROM Detalle_venta
+            WHERE id_venta = ?
+        """, (id_venta,))
+
+        valores_previos = {
+            fila[0]: Decimal(str(fila[1]))
+            for fila in cursor.fetchall()
+        }
+
+        detalles_validados = validar_detalles_repuestos(
+           cursor,
+            detalles
+        )
+        
+
+        if not detalles_validados and not id_ordenservicio:
+            raise ValueError(
+                "La prefactura debe tener al menos un repuesto "
+                "o una orden de servicio."
+            )
+
+        # 5. Recalcular el total (repuestos + servicios de la orden).
+
+        total = calcular_total_factura(
+            cursor,
+            id_ordenservicio,
+            detalles_validados
+        )
+
+        # 6. Actualizar encabezado.
+
+        cursor.execute("""
+            UPDATE Ventas
+            SET
+                id_cliente = ?,
+                id_ordenservicio = ?,
+                total = ?,
+                observaciones = ?
+            WHERE id_venta = ?
+              AND estado = 'prefactura'
+        """, (
+            id_cliente,
+            id_ordenservicio,
+            total,
+            observaciones,
+            id_venta
+        ))
+
+        if cursor.rowcount == 0:
+            raise ValueError(
+                "No fue posible actualizar la prefactura."
+            )
+
+        # 7. Reemplazar el detalle de repuestos.
+
+        cursor.execute("""
+            DELETE FROM Detalle_venta
+            WHERE id_venta = ?
+        """, (id_venta,))
+
+        for detalle in detalles_validados:
+
+            cursor.execute("""
+                INSERT INTO Detalle_venta (
+                    id_venta,
+                    id_repuesto,
+                    cantidad,
+                    valor
+                )
+                VALUES (?, ?, ?, ?)
+            """, (
+                id_venta,
+                detalle["id_repuesto"],
+                detalle["cantidad"],
+                detalle["valor"]
+            ))
+
+        conexion.commit()
+
+        return True
+
+    except Exception:
+        conexion.rollback()
+        raise
+
     finally:
         conexion.close()
 
@@ -534,6 +774,7 @@ def consultar_factura_detalle(id_venta):
                 v.estado,
                 v.pago,
                 v.observaciones,
+                v.id_vendedor,
 
                 c.id_cliente,
                 c.nombre AS cliente,
@@ -574,6 +815,7 @@ def consultar_factura_detalle(id_venta):
         cursor.execute("""
             SELECT
                 dv.id_detalleventa,
+                dv.id_repuesto,
                 r.codigo,
                 r.nombre,
                 dv.cantidad,
@@ -586,6 +828,8 @@ def consultar_factura_detalle(id_venta):
                 ON dv.id_repuesto = r.id_repuesto
 
             WHERE dv.id_venta = ?
+
+            ORDER BY dv.id_detalleventa
         """, (id_venta,))
 
         columnas = [
@@ -686,6 +930,36 @@ def anular_factura(id_venta):
         if cursor.rowcount == 0:
             raise ValueError(
                 "No se encontró una venta que pueda anularse."
+            )
+
+        conexion.commit()
+
+        return True
+
+    finally:
+        conexion.close()
+# MARCAR FACTURA COMO PAGADA
+
+def marcar_factura_pagada(id_venta):
+
+    conexion = obtener_conexion()
+
+    try:
+
+        cursor = conexion.cursor()
+
+        cursor.execute("""
+            UPDATE Ventas
+            SET pago = 'Pagada'
+            WHERE id_venta = ?
+              AND estado = 'factura'
+              AND pago = 'Pendiente Pago'
+        """, (id_venta,))
+
+        if cursor.rowcount == 0:
+            raise ValueError(
+                "La factura no existe, no está pendiente de pago "
+                "o ya fue pagada."
             )
 
         conexion.commit()

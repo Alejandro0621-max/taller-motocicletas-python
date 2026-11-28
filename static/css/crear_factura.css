@@ -438,3 +438,16 @@
         width: 100%;
     }
 }
+
+/* BOTÓN FACTURAR DIRECTAMENTE */
+
+.btn-facturar {
+    color: #fff;
+    background: #198754;
+    border-color: #198754;
+}
+
+.btn-facturar:hover {
+    background: #157347;
+    border-color: #146c43;
+}

@@ -1,0 +1,414 @@
+{% extends "base.html" %}
+
+{% block title %}Editar prefactura{% endblock %}
+
+{% block header %}Facturación{% endblock %}
+
+{% block estilos %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/crear_factura.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="factura-page">
+
+    <div class="factura-documento">
+
+        <form id="formFactura">
+
+            <div class="factura-cabecera">
+
+                <div class="empresa-info">
+                    <h2>TALLER DE MOTOCICLETAS</h2>
+                    <p>Sistema de gestión y facturación</p>
+                </div>
+
+                <div class="factura-identificacion">
+
+                    <h1>EDITAR PREFACTURA</h1>
+
+                    <div class="numero-factura">
+                        <span>Número de documento</span>
+                        <strong>PREF-{{ "%06d"|format(venta.id_venta) }}</strong>
+                    </div>
+
+                    <div class="campo-fecha">
+                        <label>Fecha</label>
+                        <input type="date" id="fechaFactura"
+                            value="{{ venta.fecha.strftime('%Y-%m-%d') if venta.fecha else '' }}" readonly>
+                    </div>
+
+                    <span class="estado-prefactura">
+                        Prefactura
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="factura-datos">
+
+
+                <section class="datos-cliente">
+
+                    <h3>Información del cliente</h3>
+
+                    <label>Tipo de documento</label>
+
+                    <select id="tipoDocumentoCliente">
+                        <option value="">Seleccionar tipo</option>
+                        <option value="CC">Cédula de ciudadanía</option>
+                        <option value="CE">Cédula de extranjería</option>
+                        <option value="NIT">NIT</option>
+                        <option value="TI">Tarjeta de identidad</option>
+                        <option value="PP">Pasaporte</option>
+                    </select>
+
+                    <label>Número de documento</label>
+
+                    <input type="text" id="numeroDocumentoCliente" maxlength="20"
+                        placeholder="Ingrese el número de documento">
+
+                    <button type="button" class="btn-factura btn-agregar" id="buscarCliente">
+                        Buscar cliente
+                    </button>
+
+                    <div id="resultadoBusquedaCliente" class="ayuda-campo">
+                        Ingresa el tipo y número de documento para buscar un cliente.
+                    </div>
+
+                    <div id="datosClienteEncontrado" hidden>
+
+                        <label>Nombre del cliente</label>
+                        <input type="text" id="nombreCliente" readonly>
+
+                        <label>Correo</label>
+                        <input type="text" id="correoCliente" readonly>
+
+                        <label>Teléfono</label>
+                        <input type="text" id="telefonoCliente" readonly>
+
+                    </div>
+
+                    <button type="button" class="btn-factura btn-agregar" id="abrirModalCliente" hidden>
+                        + Registrar cliente
+                    </button>
+
+                    <input type="hidden" id="cliente">
+
+                </section>
+
+
+
+                <section class="datos-documento">
+
+                    <h3>Información del documento</h3>
+
+                    <label>Vendedor</label>
+
+                    <input type="text" value="{{ venta.vendedor }}" readonly>
+
+                    <p class="ayuda-campo">
+                        El vendedor no se modifica al editar la prefactura.
+                    </p>
+
+                    <label>Orden de servicio</label>
+
+                    <select id="ordenServicio"></select>
+
+                    <label>Motocicleta</label>
+
+                    <input type="text" id="motocicleta" readonly>
+
+                    <p class="ayuda-campo">
+                        Solo se listan las órdenes del cliente que no están asociadas a otra factura.
+                        Los servicios de la orden son de solo lectura; se modifican desde el módulo de
+                        órdenes de servicio.
+                    </p>
+
+                </section>
+
+            </div>
+
+
+            <section class="factura-detalle">
+
+                <div class="detalle-titulo">
+
+                    <h3>Detalle de conceptos</h3>
+
+                    <button type="button" class="btn-factura btn-agregar" id="agregarRepuesto">
+                        + Agregar repuesto
+                    </button>
+
+                </div>
+
+
+                <div class="tabla-factura-scroll">
+
+                    <table class="tabla-factura">
+
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Tipo</th>
+                                <th>Código</th>
+                                <th>Descripción</th>
+                                <th>Cantidad</th>
+                                <th>Valor unitario</th>
+                                <th>Subtotal</th>
+                                <th class="col-eliminar"></th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="detalleFactura">
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="mensaje-detalle" id="mensajeDetalle">
+                    Agrega repuestos o selecciona una orden de servicio.
+                </div>
+
+            </section>
+
+
+            <div class="factura-pie">
+
+                <section class="observaciones">
+
+                    <label>Observaciones</label>
+
+                    <textarea id="observaciones" rows="5" maxlength="500"
+                        placeholder="Observaciones adicionales...">{{ venta.observaciones or '' }}</textarea>
+
+                </section>
+
+
+                <section class="resumen-factura">
+
+                    <div class="resumen-fila">
+                        <span>Repuestos</span>
+                        <strong id="totalRepuestos">$0.00</strong>
+                    </div>
+
+                    <div class="resumen-fila">
+                        <span>Servicios</span>
+                        <strong id="totalServicios">$0.00</strong>
+                    </div>
+
+                    <div class="resumen-total">
+                        <span>TOTAL</span>
+                        <strong id="totalFactura">$0.00</strong>
+                    </div>
+
+                </section>
+
+            </div>
+
+
+            <div class="factura-acciones">
+
+                <a href="{{ url_for('facturas.listar_facturas') }}" class="btn-factura btn-cancelar">
+                    Cancelar
+                </a>
+
+                <button type="button" class="btn-factura btn-imprimir" id="imprimirFactura">
+                    Imprimir
+                </button>
+
+                <button type="button" class="btn-factura btn-facturar" id="btnFacturarDirectamente">
+                    Facturar directamente
+                </button>
+
+                <button type="submit" class="btn-factura btn-guardar" id="btnGuardarCambios">
+                    Guardar cambios
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- MODAL PARA CONFIRMAR FACTURACIÓN -->
+
+<div class="modal-overlay" id="modalFacturar">
+
+    <div class="modal-contenido">
+
+        <div class="modal-header">
+            <h3>Confirmar facturación</h3>
+
+            <button type="button" class="btn-cerrar" id="cerrarModalFacturar">
+                &times;
+            </button>
+        </div>
+
+        <div class="modal-body">
+
+            <p>
+                Selecciona el estado del pago para generar la factura.
+            </p>
+
+            <div class="form-grupo">
+                <label for="estadoPagoFacturar">Estado del pago</label>
+
+                <select id="estadoPagoFacturar">
+                    <option value="Pagada">Pagada</option>
+                    <option value="Pendiente Pago">Pendiente Pago</option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="modal-footer">
+
+            <button type="button"
+                    class="btn-factura btn-cancelar"
+                    id="cancelarModalFacturar">
+                Cancelar
+            </button>
+
+            <button type="button"
+                    class="btn-factura btn-guardar"
+                    id="confirmarModalFacturar">
+                Confirmar y facturar
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- CATÁLOGO DE REPUESTOS -->
+
+<select id="catalogoRepuestos" hidden>
+
+    {% for repuesto in repuestos %}
+
+    <option value="{{ repuesto.id_repuesto }}" data-codigo="{{ repuesto.codigo }}" data-nombre="{{ repuesto.nombre }}"
+        data-valor="{{ repuesto.valor }}" data-stock="{{ repuesto.stock }}">
+        {{ repuesto.codigo }} - {{ repuesto.nombre }}
+    </option>
+
+    {% endfor %}
+
+</select>
+
+
+<!-- MODAL REGISTRO CLIENTE -->
+
+<div class="modal-overlay" id="modalCliente">
+
+    <div class="modal-contenido">
+
+        <div class="modal-header">
+
+            <h3>Registrar cliente</h3>
+
+            <button type="button" class="btn-cerrar" id="cerrarModalCliente">
+                ×
+            </button>
+
+        </div>
+
+        <form id="formCliente">
+
+            <div class="modal-body">
+
+                <div class="form-grupo">
+                    <label>Nombre completo</label>
+                    <input type="text" name="nombre" maxlength="60" required>
+                </div>
+
+                <div class="form-row">
+
+                    <div class="form-grupo">
+                        <label>Tipo de documento</label>
+
+                        <select name="tipo_documento" required>
+                            <option value="CC">CC</option>
+                            <option value="CE">CE</option>
+                            <option value="NIT">NIT</option>
+                            <option value="TI">TI</option>
+                            <option value="PP">PP</option>
+                        </select>
+                    </div>
+
+                    <div class="form-grupo">
+                        <label>Número de documento</label>
+                        <input type="text" name="documento" maxlength="20" required>
+                    </div>
+
+                </div>
+
+                <div class="form-grupo">
+                    <label>Correo</label>
+                    <input type="email" name="correo" maxlength="60" required>
+                </div>
+
+                <div class="form-grupo">
+                    <label>Teléfono</label>
+                    <input type="text" name="telefono" maxlength="15">
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button" class="btn-factura btn-cancelar" id="cancelarModalCliente">
+                    Cancelar
+                </button>
+
+                <button type="submit" class="btn-factura btn-guardar">
+                    Guardar cliente
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- DATOS PARA JAVASCRIPT -->
+
+<script id="datosVenta" type="application/json">
+    {{ venta | tojson }}
+</script>
+
+<script id="datosRepuestosFactura" type="application/json">
+    {{ repuestos_factura | tojson }}
+</script>
+
+<script id="datosOrdenes" type="application/json">
+    {{ ordenes | tojson }}
+</script>
+
+<script>
+    window.editarFacturaUrls = {
+        buscarCliente: "{{ url_for('facturas.buscar_cliente') }}",
+        registrarCliente: "{{ url_for('facturas.crear_cliente') }}",
+        serviciosOrden: "{{ url_for('facturas.obtener_servicios_orden', id_ordenservicio=0) }}",
+        actualizar: "{{ url_for('facturas.actualizar_venta', id_venta=venta.id_venta) }}",
+        confirmar: "{{ url_for('facturas.confirmar_venta', id_venta=venta.id_venta) }}",
+        listado: "{{ url_for('facturas.listar_facturas') }}"
+    };
+</script>
+
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/editar_factura.js') }}"></script>
+{% endblock %}

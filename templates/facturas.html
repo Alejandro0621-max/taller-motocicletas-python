@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}Facturación{% endblock %}
@@ -14,21 +13,14 @@
             <p>Consulta y administra las prefacturas y facturas.</p>
         </div>
 
-        <a
-            href="{{ url_for('facturas.crear_factura') }}"
-            class="btn btn-primary"
-        >
+        <a href="{{ url_for('facturas.crear_factura') }}" class="btn btn-primary">
             + Crear prefactura
         </a>
 
     </div>
 
     <div class="buscador">
-        <input
-            type="text"
-            id="buscarFactura"
-            placeholder="Buscar por factura o cliente..."
-        >
+        <input type="text" id="buscarFactura" placeholder="Buscar por factura o cliente...">
     </div>
 
     <div class="tarjeta-tabla">
@@ -61,9 +53,9 @@
 
                         <td>
                             {% if factura.factura %}
-                                {{ factura.factura }}
+                            {{ factura.factura }}
                             {% else %}
-                                PREF-{{ "%06d"|format(factura.id_venta) }}
+                            PREF-{{ "%06d"|format(factura.id_venta) }}
                             {% endif %}
                         </td>
 
@@ -80,19 +72,19 @@
                         <td>
 
                             {% if factura.estado == 'factura' %}
-                                <span class="badge badge-pagado">
-                                    Factura
-                                </span>
+                            <span class="badge badge-pagado">
+                                Factura
+                            </span>
 
                             {% elif factura.estado == 'prefactura' %}
-                                <span class="badge badge-pendiente">
-                                    Prefactura
-                                </span>
+                            <span class="badge badge-pendiente">
+                                Prefactura
+                            </span>
 
                             {% else %}
-                                <span class="badge badge-anulado">
-                                    Anulada
-                                </span>
+                            <span class="badge badge-anulado">
+                                Anulada
+                            </span>
                             {% endif %}
 
                         </td>
@@ -101,13 +93,12 @@
 
                         <td>
 
-                            <a
-                                class="btn-accion"
-                                href="{{ url_for('facturas.ver_factura', id_venta=factura.id_venta) }}"
-                                title="Consultar"
-                            >
+                            <button type="button" class="btn-accion btn-ver-factura"
+                                data-url="{{ url_for('facturas.obtener_detalle_factura', id_venta=factura.id_venta) }}"
+                                data-editar-url="{{ url_for('facturas.editar_factura', id_venta=factura.id_venta) }}"
+                                title="Ver detalles">
                                 Ver
-                            </a>
+                            </button>
 
                         </td>
 
@@ -133,26 +124,196 @@
 
 </div>
 
+
+<!-- ==========================================
+     MODAL: CONSULTAR FACTURA / PREFACTURA
+     ========================================== -->
+
+<div id="modalDetalleFactura" class="modal-overlay">
+
+    <div class="modal-contenido" style="max-width: 760px;">
+
+        <div class="modal-header">
+
+            <div>
+                <h3>🧾 Detalle del documento</h3>
+
+                <span id="detalleEstadoFactura">—</span>
+            </div>
+
+            <button type="button" class="btn-cerrar" onclick="cerrarModal('modalDetalleFactura')">
+                &times;
+            </button>
+
+        </div>
+
+        <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+
+            <div class="form-row">
+
+                <div class="form-grupo">
+                    <label>Documento:</label>
+                    <span id="detalleDocumento">—</span>
+                </div>
+
+                <div class="form-grupo">
+                    <label>Fecha:</label>
+                    <span id="detalleFecha">—</span>
+                </div>
+
+            </div>
+
+            <div class="form-row">
+
+                <div class="form-grupo">
+                    <label>Cliente:</label>
+                    <span id="detalleCliente">—</span>
+                </div>
+
+                <div class="form-grupo">
+                    <label>Identificación:</label>
+                    <span id="detalleIdentificacion">—</span>
+                </div>
+
+            </div>
+
+            <div class="form-row">
+
+                <div class="form-grupo">
+                    <label>Vendedor:</label>
+                    <span id="detalleVendedor">—</span>
+                </div>
+
+                <div class="form-grupo">
+                    <label>Orden de servicio:</label>
+                    <span id="detalleOrden">—</span>
+                </div>
+
+            </div>
+
+            <div class="form-grupo">
+                <label>Pago:</label>
+                <span id="detallePago">—</span>
+            </div>
+
+            <div class="detalle-servicios">
+
+                <h4>Repuestos</h4>
+
+                <div class="tabla-responsive">
+
+                    <table class="tabla-custom">
+
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Repuesto</th>
+                                <th>Cant.</th>
+                                <th>Valor</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="detalleRepuestosFactura"></tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+            <div class="detalle-servicios">
+
+                <h4>Servicios de la orden</h4>
+
+                <div class="tabla-responsive">
+
+                    <table class="tabla-custom">
+
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Servicio</th>
+                                <th>Mecánico</th>
+                                <th>Valor</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="detalleServiciosFactura"></tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+            <div class="form-grupo">
+                <label>Observaciones:</label>
+                <p id="detalleObservacionesFactura">—</p>
+            </div>
+
+            <div class="form-grupo">
+                <label>Total repuestos:</label>
+                <span id="detalleTotalRepuestos">—</span>
+
+                <label>Total servicios:</label>
+                <span id="detalleTotalServicios">—</span>
+
+                <label>TOTAL:</label>
+                <strong id="detalleTotalFactura">—</strong>
+            </div>
+
+            <p id="avisoSoloConsulta" class="ayuda-campo" hidden>
+                Las facturas confirmadas y anuladas son únicamente de consulta.
+            </p>
+
+            <div class="modal-footer">
+
+                <button type="button" class="btn btn-cancelar" onclick="cerrarModal('modalDetalleFactura')">
+                    Cerrar
+                </button>
+
+                <button type="button" id="btnMarcarPagada" class="btn btn-guardar"
+                    data-url-base="{{ url_for('facturas.pagar_factura', id_venta=0) }}" hidden>
+                    Marcar como pagada
+                </button>
+
+                <button type="button" id="btnEditarFactura" class="btn btn-guardar" hidden>
+                    Editar prefactura
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
 <script>
-document.getElementById("buscarFactura").addEventListener(
-    "input",
-    function () {
+    document.getElementById("buscarFactura").addEventListener(
+        "input",
+        function () {
 
-        const texto = this.value.toLowerCase();
+            const texto = this.value.toLowerCase();
 
-        document.querySelectorAll(
-            "#tablaFacturas tr"
-        ).forEach(fila => {
+            document.querySelectorAll(
+                "#tablaFacturas tr"
+            ).forEach(fila => {
 
-            fila.style.display =
-                fila.textContent.toLowerCase().includes(texto)
-                ? ""
-                : "none";
+                fila.style.display =
+                    fila.textContent.toLowerCase().includes(texto)
+                        ? ""
+                        : "none";
 
-        });
+            });
 
-    }
-);
+        }
+    );
 </script>
 
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/factura.js') }}"></script>
 {% endblock %}

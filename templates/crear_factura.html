@@ -241,6 +241,10 @@
                     Imprimir
                 </button>
 
+                <button type="button" class="btn-factura btn-facturar" id="btnFacturarDirectamente">
+                    Facturar directamente
+                </button>
+
                 <button type="submit" class="btn-factura btn-guardar">
                     Guardar prefactura
                 </button>
@@ -268,6 +272,57 @@
     {% endfor %}
 
 </select>
+
+<!-- MODAL PARA CONFIRMAR FACTURACIÓN -->
+
+<div class="modal-overlay" id="modalFacturar">
+
+    <div class="modal-contenido">
+
+        <div class="modal-header">
+            <h3>Confirmar facturación</h3>
+
+            <button type="button" class="btn-cerrar" id="cerrarModalFacturar">
+                &times;
+            </button>
+        </div>
+
+        <div class="modal-body">
+
+            <p>
+                Selecciona el estado del pago para generar la factura.
+            </p>
+
+            <div class="form-grupo">
+                <label for="estadoPagoFacturar">Estado del pago</label>
+
+                <select id="estadoPagoFacturar">
+                    <option value="Pagada">Pagada</option>
+                    <option value="Pendiente Pago">Pendiente Pago</option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="modal-footer">
+
+            <button type="button"
+                    class="btn-factura btn-cancelar"
+                    id="cancelarModalFacturar">
+                Cancelar
+            </button>
+
+            <button type="button"
+                    class="btn-factura btn-guardar"
+                    id="confirmarModalFacturar">
+                Confirmar y facturar
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
 
 
 <!-- MODAL REGISTRO CLIENTE -->
@@ -346,6 +401,9 @@
 </div>
 
 
-<script src="{{ url_for('static', filename='js/crear_factura.js') }}"></script>
 
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/crear_factura.js') }}"></script>
 {% endblock %}

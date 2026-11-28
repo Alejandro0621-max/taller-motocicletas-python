@@ -19,7 +19,27 @@ document.addEventListener("DOMContentLoaded", () => {
     const modalCliente = document.getElementById("modalCliente");
     const formularioCliente = document.getElementById("formCliente");
 
+    // MODAL DE FACTURACIÓN
+
+    const btnFacturar = document.getElementById("btnFacturarDirectamente");
+    const modalFacturar = document.getElementById("modalFacturar");
+    const estadoPagoFacturar = document.getElementById("estadoPagoFacturar");
+
+    const btnConfirmarFacturar = document.getElementById("confirmarModalFacturar");
+    const btnCerrarFacturar = document.getElementById("cerrarModalFacturar");
+    const btnCancelarFacturar = document.getElementById("cancelarModalFacturar");
+
+    let pagoSeleccionado = null;
+
     let serviciosOrden = [];
+
+    const btnGuardarPrefactura = formulario.querySelector(
+        'button[type="submit"]'
+    );
+
+    btnGuardarPrefactura.addEventListener("click", () => {
+        pagoSeleccionado = null;
+    });
 
 
     // FECHA ACTUAL
@@ -546,6 +566,42 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
+    // ABRIR MODAL DE FACTURACIÓN
+
+    btnFacturar.addEventListener("click", () => {
+
+        modalFacturar.classList.add("activo");
+
+    });
+
+
+    // CERRAR MODAL
+
+    function cerrarModalFacturar() {
+
+        modalFacturar.classList.remove("activo");
+        pagoSeleccionado = null;
+
+    }
+
+    btnCerrarFacturar.addEventListener("click", cerrarModalFacturar);
+
+    btnCancelarFacturar.addEventListener("click", cerrarModalFacturar);
+
+
+    // CONFIRMAR OPCIÓN DE FACTURACIÓN
+
+    btnConfirmarFacturar.addEventListener("click", () => {
+
+        const pago = estadoPagoFacturar.value;
+
+        pagoSeleccionado = pago;
+
+        modalFacturar.classList.remove("activo");
+
+        formulario.requestSubmit();
+
+    });
 
     // GUARDAR PREFACTURA
 
@@ -577,7 +633,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
             detalles.push({
                 id_repuesto: fila.dataset.idRepuesto,
-                cantidad: fila.querySelector(".cantidad").value
+                cantidad: fila.querySelector(".cantidad").value,
+                valor: fila.querySelector(".valor").value
             });
 
         });
@@ -625,6 +682,54 @@ document.addEventListener("DOMContentLoaded", () => {
                 throw new Error(resultado.mensaje);
             }
 
+            // SI SE SELECCIONÓ FACTURAR DIRECTAMENTE
+
+            if (pagoSeleccionado) {
+
+                try {
+
+                    const respuestaFactura = await fetch(
+                        `/facturas/api/confirmar/${resultado.id_venta}`,
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                pago: pagoSeleccionado
+                            })
+                        }
+                    );
+
+                    const resultadoFactura = await respuestaFactura.json();
+
+                    if (!respuestaFactura.ok || !resultadoFactura.ok) {
+                        throw new Error(resultadoFactura.mensaje);
+                    }
+
+                    alert(
+                        `Factura generada correctamente: ${resultadoFactura.factura}`
+                    );
+
+                    window.location.href = "/facturas/";
+
+                    return;
+
+                } catch (error) {
+
+                    alert(
+                        "La prefactura se guardó correctamente, pero no fue posible " +
+                        "generar la factura: " + error.message
+                    );
+
+                    window.location.href = "/facturas/";
+
+                    return;
+
+                }
+
+            }
+
             alert(resultado.mensaje);
 
             window.location.href = "/facturas/";
@@ -646,3 +751,4 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
 });
+

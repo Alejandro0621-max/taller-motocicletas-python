@@ -1,4 +1,3 @@
-
 {% extends 'base.html' %}
 
 {% block title %}Orden de Servicio - Sistema de Gestión{% endblock %}
@@ -19,7 +18,7 @@
         </a>
 
         <div class="buscador">
-            <input type="text" placeholder="Buscar por Placa o Mecánico...">
+            <input type="text" id="buscarOrdenes" placeholder="Buscar por número, placa o cliente...">
         </div>
 
     </div>
@@ -64,9 +63,9 @@
 
                         <td>
                             {% if orden.fecha_salida %}
-                                {{ orden.fecha_salida.strftime('%d/%m/%Y') }}
+                            {{ orden.fecha_salida.strftime('%d/%m/%Y') }}
                             {% else %}
-                                —
+                            —
                             {% endif %}
                         </td>
 
@@ -86,9 +85,7 @@
 
                         <td>
 
-                            <button
-                                type="button"
-                                class="btn-accion btn-ver-orden"
+                            <button type="button" class="btn-accion btn-ver-orden"
                                 data-id="{{ orden.id_ordenservicio }}"
                                 data-url="{{ url_for('ordenes.consultar_orden', id_ordenservicio=orden.id_ordenservicio) }}"
                                 title="Ver detalles">
@@ -97,10 +94,7 @@
 
                             </button>
 
-                            <button
-                                type="button"
-                                class="btn-accion"
-                                title="Imprimir">
+                            <button type="button" class="btn-accion" title="Imprimir">
 
                                 🖨️
 
@@ -150,10 +144,7 @@
                 </span>
             </div>
 
-            <button
-                type="button"
-                class="btn-cerrar"
-                onclick="cerrarModal('modalDetalleOrden')">
+            <button type="button" class="btn-cerrar" onclick="cerrarModal('modalDetalleOrden')">
 
                 &times;
 
@@ -243,19 +234,13 @@
             <!-- ACCIONES -->
             <div class="modal-footer">
 
-                <button
-                    type="button"
-                    class="btn btn-cancelar"
-                    onclick="cerrarModal('modalDetalleOrden')">
+                <button type="button" class="btn btn-cancelar" onclick="cerrarModal('modalDetalleOrden')">
 
                     Cerrar
 
                 </button>
 
-                <button
-                    type="button"
-                    id="btnEditarOrden"
-                    class="btn btn-guardar">
+                <button type="button" id="btnEditarOrden" class="btn btn-guardar">
 
                     Editar orden
 

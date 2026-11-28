@@ -1,190 +1,310 @@
 
-document.addEventListener("DOMContentLoaded", () => {
-    const tabla = document.getElementById("detalleFactura");
-    const botonAgregar = document.getElementById("agregarRepuesto");
-    const catalogoRepuestos = document.getElementById("catalogoRepuestos");
-    const subtotalGeneral = document.getElementById("subtotalFactura");
-    const totalGeneral = document.getElementById("totalFactura");
-    const mensaje = document.getElementById("mensajeDetalle");
+document.addEventListener("DOMContentLoaded", function () {
 
-    if (!tabla || !botonAgregar || !subtotalGeneral || !totalGeneral) {
-        console.error("Factura: faltan elementos HTML necesarios.");
-        return;
-    }
+    // Dirección de edición de la prefactura consultada
+    let urlEditarActual = null;
 
-    // Catálogo temporal de servicios para probar sin base de datos.
-    const serviciosPrueba = [
-        {
-            codigo: "SRV-001",
-            descripcion: "Cambio de aceite y revisión general",
-            valor: 45000
-        },
-        {
-            codigo: "SRV-002",
-            descripcion: "Mantenimiento preventivo",
-            valor: 80000
-        }
-    ];
+    const formatoMoneda = new Intl.NumberFormat("es-CO", {
+        style: "currency",
+        currency: "COP",
+        maximumFractionDigits: 2
+    });
 
-    const moneda = valor =>
-        new Intl.NumberFormat("es-CO", {
-            style: "currency",
-            currency: "COP",
-            maximumFractionDigits: 0
-        }).format(valor);
+    const btnEditarFactura = document.getElementById("btnEditarFactura");
+    const avisoSoloConsulta = document.getElementById("avisoSoloConsulta");
+    const modalDetalle = document.getElementById("modalDetalleFactura");
 
-    function buscarConcepto(codigo, tipo) {
-        const codigoBuscado = codigo.trim().toUpperCase();
+    const btnMarcarPagada = document.getElementById("btnMarcarPagada");
 
-        if (!codigoBuscado) return null;
+    let idVentaActual = null;
+    let filaActual = null;
 
-        if (tipo === "Servicio") {
-            return serviciosPrueba.find(servicio =>
-                servicio.codigo.toUpperCase() === codigoBuscado
-            ) || null;
-        }
+    // Crear una fila de tabla a partir de una lista de textos
+    function crearFila(valores) {
 
-        if (tipo === "Repuesto" && catalogoRepuestos) {
-            const opciones = Array.from(catalogoRepuestos.options);
-
-            const opcion = opciones.find(item =>
-                item.value &&
-                (item.dataset.codigo || "").trim().toUpperCase()
-                    === codigoBuscado
-            );
-
-            if (!opcion) return null;
-
-            return {
-                id: opcion.value,
-                codigo: opcion.dataset.codigo,
-                descripcion: opcion.dataset.nombre || opcion.textContent.trim(),
-                valor: Number(opcion.dataset.valor) || 0,
-                stock: Number(opcion.dataset.stock) || 0
-            };
-        }
-
-        return null;
-    }
-
-    function actualizarNumeracion() {
-        tabla.querySelectorAll("tr").forEach((fila, indice) => {
-            fila.querySelector(".numero-linea").textContent = indice + 1;
-        });
-    }
-
-    function calcularTotales() {
-        let totalFactura = 0;
-
-        tabla.querySelectorAll("tr").forEach(fila => {
-            const cantidad = Number(fila.querySelector(".cantidad").value);
-            const precio = Number(fila.querySelector(".valor-unitario").value);
-            const descripcion = fila.querySelector(".descripcion-concepto").value;
-
-            const subtotal = descripcion && cantidad > 0 && precio >= 0
-                ? cantidad * precio
-                : 0;
-
-            fila.querySelector(".valor-total").value = moneda(subtotal);
-            totalFactura += subtotal;
-        });
-
-        subtotalGeneral.textContent = moneda(totalFactura);
-        totalGeneral.textContent = moneda(totalFactura);
-
-        if (mensaje) {
-            mensaje.hidden = tabla.rows.length > 0;
-        }
-    }
-
-    function agregarFila() {
         const fila = document.createElement("tr");
 
-        fila.innerHTML = `
-            <td class="numero-linea"></td>
-            <td>
-                <select name="tipo[]" class="tipo-concepto">
-                    <option value="Repuesto">Repuesto</option>
-                    <option value="Servicio">Servicio</option>
-                </select>
-            </td>
-            <td>
-                <input type="text" name="codigo[]"
-                       class="codigo-concepto"
-                       placeholder="Ej. REP-001">
-            </td>
-            <td>
-                <input type="text" name="descripcion[]"
-                       class="descripcion-concepto"
-                       placeholder="Descripción automática" readonly>
-            </td>
-            <td>
-                <input type="number" name="cantidad[]"
-                       class="cantidad" value="1" min="1" step="1">
-            </td>
-            <td>
-                <input type="number" name="valor_unitario[]"
-                       class="valor-unitario" value="0" min="0" step="0.01">
-            </td>
-            <td>
-                <input type="text" class="valor-total" value="$ 0" readonly>
-            </td>
-            <td>
-                <button type="button" class="btn-quitar"
-                        aria-label="Eliminar concepto">×</button>
-            </td>
-        `;
-
-        tabla.appendChild(fila);
-
-        const codigo = fila.querySelector(".codigo-concepto");
-        const tipo = fila.querySelector(".tipo-concepto");
-        const descripcion = fila.querySelector(".descripcion-concepto");
-        const cantidad = fila.querySelector(".cantidad");
-        const precio = fila.querySelector(".valor-unitario");
-
-        function completarConcepto() {
-            const concepto = buscarConcepto(codigo.value, tipo.value);
-
-            if (concepto) {
-                descripcion.value = concepto.descripcion;
-                precio.value = concepto.valor;
-            } else {
-                descripcion.value = "";
-                precio.value = "0";
-            }
-
-            calcularTotales();
-        }
-
-        codigo.addEventListener("change", completarConcepto);
-        codigo.addEventListener("keydown", evento => {
-            if (evento.key === "Enter") {
-                evento.preventDefault();
-                completarConcepto();
-            }
+        valores.forEach(function (valor) {
+            const celda = document.createElement("td");
+            celda.textContent = valor;
+            fila.appendChild(celda);
         });
 
-        tipo.addEventListener("change", completarConcepto);
-        cantidad.addEventListener("input", calcularTotales);
-        precio.addEventListener("input", calcularTotales);
-
-        fila.querySelector(".btn-quitar").addEventListener("click", () => {
-            fila.remove();
-            actualizarNumeracion();
-            calcularTotales();
-        });
-
-        actualizarNumeracion();
-        calcularTotales();
-        codigo.focus();
+        return fila;
     }
 
-    botonAgregar.addEventListener("click", agregarFila);
 
-    // Crear la primera fila vacía.
-    agregarFila();
+    // Mensaje cuando una tabla no tiene registros
+    function crearFilaVacia(columnas, mensaje) {
 
-    console.log("Factura: JavaScript cargado correctamente.");
+        const fila = document.createElement("tr");
+        const celda = document.createElement("td");
+
+        celda.colSpan = columnas;
+        celda.textContent = mensaje;
+
+        fila.appendChild(celda);
+
+        return fila;
+    }
+
+
+    function textoEstado(estado) {
+
+        if (estado === "factura") return "Factura";
+        if (estado === "prefactura") return "Prefactura";
+
+        return "Anulada";
+    }
+
+
+    // VER DETALLE
+
+    document.querySelectorAll(".btn-ver-factura").forEach(function (boton) {
+
+        boton.addEventListener("click", async function () {
+
+            try {
+
+                const respuesta = await fetch(boton.dataset.url);
+                const datos = await respuesta.json();
+
+                if (!respuesta.ok || !datos.ok) {
+                    throw new Error(
+                        datos.mensaje || "No se pudo consultar el documento."
+                    );
+                }
+
+                const venta = datos.venta;
+                idVentaActual = venta.id_venta;
+                filaActual = boton.closest("tr");
+
+                document.getElementById("detalleEstadoFactura").textContent =
+                    textoEstado(venta.estado);
+
+                document.getElementById("detalleDocumento").textContent =
+                    venta.documento;
+
+                document.getElementById("detalleFecha").textContent =
+                    venta.fecha || "—";
+
+                document.getElementById("detalleCliente").textContent =
+                    venta.cliente;
+
+                document.getElementById("detalleIdentificacion").textContent =
+                    venta.identificacion;
+
+                document.getElementById("detalleVendedor").textContent =
+                    venta.vendedor;
+
+                document.getElementById("detalleOrden").textContent =
+                    venta.orden || "Venta directa / Sin orden";
+
+                document.getElementById("detallePago").textContent =
+                    venta.pago;
+
+                document.getElementById("detalleObservacionesFactura").textContent =
+                    venta.observaciones || "Sin observaciones";
+
+
+                // Repuestos
+                const tablaRepuestos = document.getElementById(
+                    "detalleRepuestosFactura"
+                );
+
+                tablaRepuestos.replaceChildren();
+
+                if (datos.repuestos.length > 0) {
+
+                    datos.repuestos.forEach(function (repuesto) {
+                        tablaRepuestos.appendChild(crearFila([
+                            repuesto.codigo,
+                            repuesto.nombre,
+                            repuesto.cantidad,
+                            formatoMoneda.format(repuesto.valor),
+                            formatoMoneda.format(repuesto.subtotal)
+                        ]));
+                    });
+
+                } else {
+
+                    tablaRepuestos.appendChild(
+                        crearFilaVacia(5, "Sin repuestos.")
+                    );
+
+                }
+
+
+                // Servicios de la orden
+                const tablaServicios = document.getElementById(
+                    "detalleServiciosFactura"
+                );
+
+                tablaServicios.replaceChildren();
+
+                if (datos.servicios.length > 0) {
+
+                    datos.servicios.forEach(function (servicio) {
+                        tablaServicios.appendChild(crearFila([
+                            servicio.codigo,
+                            servicio.servicio,
+                            servicio.mecanico,
+                            formatoMoneda.format(servicio.valor)
+                        ]));
+                    });
+
+                } else {
+
+                    tablaServicios.appendChild(
+                        crearFilaVacia(4, "Sin servicios asociados.")
+                    );
+
+                }
+
+
+                // Totales
+                document.getElementById("detalleTotalRepuestos").textContent =
+                    formatoMoneda.format(datos.total_repuestos);
+
+                document.getElementById("detalleTotalServicios").textContent =
+                    formatoMoneda.format(datos.total_servicios);
+
+                document.getElementById("detalleTotalFactura").textContent =
+                    formatoMoneda.format(venta.total);
+
+
+                // Solo las prefacturas se pueden editar
+                const editable = venta.estado === "prefactura";
+
+                urlEditarActual = editable ? boton.dataset.editarUrl : null;
+
+                btnEditarFactura.hidden = !editable;
+
+                // Solo las facturas pendientes pueden marcarse como pagadas
+                const pendientePago =
+                    venta.estado === "factura" &&
+                    venta.pago === "Pendiente Pago";
+
+                btnMarcarPagada.hidden = !pendientePago;
+
+                // Mensaje informativo según el estado del documento
+                avisoSoloConsulta.hidden = editable;
+
+                if (!editable) {
+
+                    if (venta.estado === "factura") {
+                        avisoSoloConsulta.textContent =
+                            "Factura confirmada: solo puedes actualizar el estado de pago.";
+
+                    } else {
+                        avisoSoloConsulta.textContent =
+                            "Las facturas anuladas son únicamente de consulta.";
+                    }
+
+                }
+
+                abrirModal("modalDetalleFactura");
+
+            } catch (error) {
+
+                console.error("Error al consultar el documento:", error);
+
+                alert(error.message);
+
+            }
+
+        });
+
+    });
+
+
+    // EDITAR PREFACTURA
+
+    btnEditarFactura.addEventListener("click", function () {
+
+        if (!urlEditarActual) {
+            alert("Este documento no se puede editar.");
+            return;
+        }
+
+        window.location.href = urlEditarActual;
+
+    });
+
+    // MARCAR FACTURA COMO PAGADA
+
+    btnMarcarPagada.addEventListener("click", async function () {
+
+        if (!idVentaActual) {
+            alert("No se pudo identificar la factura.");
+            return;
+        }
+
+        const confirmar = window.confirm(
+            "¿Confirmas que esta factura ya fue pagada?"
+        );
+
+        if (!confirmar) {
+            return;
+        }
+
+        btnMarcarPagada.disabled = true;
+        btnMarcarPagada.textContent = "Actualizando...";
+
+        try {
+
+            const url = btnMarcarPagada.dataset.urlBase.replace(
+                /\/0$/,
+                `/${idVentaActual}`
+            );
+
+            const respuesta = await fetch(url, {
+                method: "POST"
+            });
+
+            const resultado = await respuesta.json();
+
+            if (!respuesta.ok || !resultado.ok) {
+                throw new Error(
+                    resultado.mensaje ||
+                    "No fue posible actualizar el pago."
+                );
+            }
+
+            // Actualizar el modal
+            document.getElementById("detallePago").textContent = "Pagada";
+
+            // Actualizar la columna de pago en el listado
+            if (filaActual) {
+                filaActual.cells[5].textContent = "Pagada";
+            }
+
+            // Ocultar el botón porque ya no está pendiente
+            btnMarcarPagada.hidden = true;
+
+            alert("La factura fue marcada como pagada correctamente.");
+
+        } catch (error) {
+
+            alert(error.message);
+
+        } finally {
+
+            btnMarcarPagada.disabled = false;
+            btnMarcarPagada.textContent = "Marcar como pagada";
+
+        }
+
+    });
+
+
+    // Cerrar al hacer clic fuera del contenido
+    modalDetalle.addEventListener("click", function (evento) {
+
+        if (evento.target === modalDetalle) {
+            cerrarModal("modalDetalleFactura");
+        }
+
+    });
+
 });
-
