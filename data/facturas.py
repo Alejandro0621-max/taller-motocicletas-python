@@ -219,45 +219,6 @@ def consultar_servicios_factura(id_ordenservicio):
         conexion.close()
 
 
-# REGISTRAR CLIENTE DESDE FACTURACIÓN
-
-def registrar_cliente_factura(datos):
-
-    conexion = obtener_conexion()
-
-    try:
-        cursor = conexion.cursor()
-
-        cursor.execute("""
-            INSERT INTO Clientes (
-                nombre,
-                tipo_documento,
-                documento,
-                correo,
-                telefono
-            )
-
-            OUTPUT INSERTED.id_cliente
-
-            VALUES (?, ?, ?, ?, ?)
-        """, (
-            datos["nombre"],
-            datos["tipo_documento"],
-            datos["documento"],
-            datos["correo"],
-            datos.get("telefono")
-        ))
-
-        id_cliente = cursor.fetchone()[0]
-
-        conexion.commit()
-
-        return id_cliente
-
-    finally:
-        conexion.close()
-
-
 # VALIDAR VALORES DE LOS REPUESTOS
 
 def validar_detalles_repuestos(cursor, detalles):

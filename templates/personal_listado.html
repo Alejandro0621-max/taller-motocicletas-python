@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block header %}{{ titulo }}{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ url_for('static', filename='css/personal.css') }}">{% endblock %}
+{% block content %}
+<section class="personal-modulo" data-tipo="{{ tipo }}">
+    <div class="personal-cabecera">
+        <div><h2>{{ titulo }}</h2><p>Administra la información y el acceso al sistema.</p></div>
+        <button class="btn btn-primary" type="button" onclick="abrirModal('modalPersonal')">+ Registrar {{ 'vendedor' if tipo == 'vendedor' else 'mecánico' }}</button>
+    </div>
+    <div class="tarjeta-tabla">
+        <div class="tabla-responsive">
+            <table class="tabla-custom">
+                <thead><tr><th>Nombre</th><th>Documento</th><th>Correo</th><th>Teléfono</th><th>Ingreso</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <tbody>
+                {% for item in registros %}
+                    <tr>
+                        <td>{{ item.nombre }}</td><td>{{ item.tipo_documento }} {{ item.documento }}</td>
+                        <td>{{ item.correo }}</td><td>{{ item.telefono or '—' }}</td>
+                        <td>{{ item.fecha_ingreso.strftime('%d/%m/%Y') if item.fecha_ingreso else '—' }}</td>
+                        <td><span class="estado-personal {{ 'activo' if item.estado else 'inactivo' }}">{{ 'Activo' if item.estado else 'Inactivo' }}</span></td>
+                        <td class="acciones-personal">
+                            <button type="button" class="btn-accion" onclick="verPersonal({{ item['id_' + tipo] }})" title="Consultar">👁️</button>
+                            <button type="button" class="btn-accion" onclick="editarPersonal({{ item['id_' + tipo] }})" title="Editar">✏️</button>
+                            <button type="button" class="btn-accion" onclick="cambiarEstado({{ item['id_' + tipo] }}, {{ 0 if item.estado else 1 }})" title="{{ 'Inactivar' if item.estado else 'Activar' }}">{{ '⛔' if item.estado else '✅' }}</button>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="7" class="sin-registros">No hay registros disponibles.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p id="mensajePersonal" class="mensaje-personal" role="status"></p>
+</section>
+
+<div id="modalPersonal" class="modal-overlay">
+ <div class="modal-contenido modal-personal-contenido">
+  <div class="modal-header"><h3 id="tituloModalPersonal">Registrar {{ 'vendedor' if tipo == 'vendedor' else 'mecánico' }}</h3><button type="button" class="btn-cerrar" onclick="cerrarModal('modalPersonal')">&times;</button></div>
+  <form id="formPersonal" class="modal-body">
+   <input type="hidden" id="idPersonal">
+   <div class="form-grupo"><label for="nombrePersonal">Nombre completo</label><input id="nombrePersonal" name="nombre" maxlength="60" required></div>
+   <div class="form-row">
+    <div class="form-grupo"><label for="tipoDocumentoPersonal">Tipo de documento</label><select id="tipoDocumentoPersonal" name="tipo_documento" required><option value="">Seleccionar</option><option value="CC">CC</option><option value="CE">CE</option><option value="NIT">NIT</option><option value="TI">TI</option><option value="PP">PP</option></select></div>
+    <div class="form-grupo"><label for="documentoPersonal">Número de documento</label><input id="documentoPersonal" name="documento" maxlength="20" required></div>
+   </div>
+   <div class="form-grupo"><label for="correoPersonal">Correo electrónico</label><input id="correoPersonal" name="correo" type="email" maxlength="60" required></div>
+   <div class="form-grupo"><label for="telefonoPersonal">Teléfono</label><input id="telefonoPersonal" name="telefono" maxlength="15"></div>
+   <div class="form-grupo" id="grupoContrasena"><label for="contrasenaPersonal">Contraseña inicial (mínimo 8 caracteres)</label><input id="contrasenaPersonal" name="contrasena" type="password" minlength="8" autocomplete="new-password" required></div>
+   <div class="modal-footer"><button type="button" class="btn btn-cancelar" onclick="cerrarModal('modalPersonal')">Cancelar</button><button type="submit" class="btn btn-guardar" id="btnGuardarPersonal">Guardar</button></div>
+  </form>
+ </div>
+</div>
+<div id="modalDetallePersonal" class="modal-overlay"><div class="modal-contenido"><div class="modal-header"><h3>Información del registro</h3><button type="button" class="btn-cerrar" onclick="cerrarModal('modalDetallePersonal')">&times;</button></div><div class="modal-body" id="contenidoDetallePersonal"></div></div></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/personal.js') }}"></script>{% endblock %}

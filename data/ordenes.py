@@ -250,13 +250,7 @@ def consultar_orden_edicion(id_ordenservicio):
 
 # REGISTRAR ORDEN Y SUS SERVICIOS
 
-def registrar_orden(
-    id_cliente,
-    id_moto,
-    tipo,
-    observaciones,
-    detalles
-):
+def registrar_orden(id_cliente, id_moto, tipo, observaciones, detalles):
 
     conexion = obtener_conexion()
 
@@ -371,13 +365,7 @@ def registrar_orden(
 
 # ACTUALIZAR ORDEN Y SUS SERVICIOS
 
-def actualizar_orden(
-    id_ordenservicio,
-    estado,
-    tipo=None,
-    observaciones=None,
-    detalles=None
-):
+def actualizar_orden(id_ordenservicio, estado, tipo=None, observaciones=None, detalles=None):
 
     conexion = obtener_conexion()
 
@@ -398,7 +386,7 @@ def actualizar_orden(
     try:
         cursor = conexion.cursor()
 
-        # 1. Consultar y bloquear la orden durante la transacción.
+        # Consultar y bloquear la orden durante la transacción.
 
         cursor.execute("""
             SELECT estado
@@ -413,12 +401,12 @@ def actualizar_orden(
 
         estado_actual = fila[0]
 
-        # 2. Validar el nuevo estado.
+        # Validar el nuevo estado.
 
         if estado not in estados_validos:
             raise ValueError("El estado seleccionado no es válido.")
 
-        # 3. Determinar si se permite editar el detalle.
+        # Determinar si se permite editar el detalle.
 
         estados_editables = [
             "Ingresada",
@@ -443,8 +431,7 @@ def actualizar_orden(
                     "La orden debe contener al menos un servicio."
                 )
 
-            # Obtener las asignaciones que ya existían.
-            # Permite conservar mecánicos que posteriormente fueron desactivados.
+            # Obtener las asignaciones que ya existían. Permite conservar mecánicos que posteriormente fueron desactivados.
 
             cursor.execute("""
                 SELECT id_servicio, id_mecanico
@@ -459,7 +446,7 @@ def actualizar_orden(
 
             detalles_validados = []
 
-            # 4. Validar cada servicio.
+            # Validar cada servicio.
 
             for detalle in detalles:
 
@@ -496,8 +483,7 @@ def actualizar_orden(
 
                 mecanico_activo = cursor.fetchone() is not None
 
-                # Si está inactivo, solo se permite conservar
-                # una asignación que ya existía en esta orden.
+                # Si está inactivo, solo se permite conservar una asignación que ya existía en esta orden.
 
                 asignacion_existente = (
                     id_servicio,
@@ -539,7 +525,7 @@ def actualizar_orden(
                     "valor": valor
                 })
 
-            # 5. Actualizar información general de la orden.
+            # Actualizar información general de la orden.
 
             cursor.execute("""
                 UPDATE Orden_servicio
@@ -561,7 +547,7 @@ def actualizar_orden(
                 id_ordenservicio
             ))
 
-            # 6. Reemplazar los detalles de la orden.
+            # Reemplazar los detalles de la orden.
 
             cursor.execute("""
                 DELETE FROM Detalle_servicio
@@ -587,8 +573,7 @@ def actualizar_orden(
 
         else:
 
-            # 7. Si la orden está finalizada o entregada,
-            # actualizar exclusivamente el estado y la fecha de salida.
+            # Si la orden está finalizada o entregada, actualizar exclusivamente el estado y la fecha de salida.
 
             cursor.execute("""
                 UPDATE Orden_servicio
@@ -606,7 +591,7 @@ def actualizar_orden(
                 id_ordenservicio
             ))
 
-        # 8. Confirmar los cambios.
+        # Confirmar los cambios.
 
         conexion.commit()
 

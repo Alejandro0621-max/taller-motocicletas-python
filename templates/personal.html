@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Personal - Sistema de Gestión{% endblock %}
+{% block header %}Gestión de Personal{% endblock %}
+{% block content %}
+<div class="hub-container">
+    <div class="tarjeta-hub">
+        <div class="hub-header">
+            <div class="hub-icono">👥</div>
+            <h2>Gestión de Personal</h2>
+            <p>Selecciona el grupo de personal que deseas administrar.</p>
+        </div>
+        <div class="hub-grid-acciones">
+            <a href="{{ url_for('personal.pagina_vendedores') }}" class="tarjeta-opcion opcion-consultar">
+                <div class="opcion-icono">🧾</div>
+                <div class="opcion-info"><h3>Vendedores</h3><p>Registrar, consultar, modificar y gestionar vendedores.</p></div>
+                <span class="flecha-accion">➔</span>
+            </a>
+            <a href="{{ url_for('personal.pagina_mecanicos') }}" class="tarjeta-opcion opcion-consultar">
+                <div class="opcion-icono">🔧</div>
+                <div class="opcion-info"><h3>Mecánicos</h3><p>Registrar, consultar, modificar y gestionar mecánicos.</p></div>
+                <span class="flecha-accion">➔</span>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

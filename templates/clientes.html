@@ -1,4 +1,3 @@
-
 {% extends 'base.html' %}
 
 {% block title %}Clientes - Sistema de Gestión{% endblock %}
@@ -21,9 +20,7 @@
         <!-- ACCIONES PRINCIPALES -->
         <div class="hub-grid-acciones">
 
-            <button type="button"
-                    class="tarjeta-opcion opcion-crear"
-                    id="btnAbrirRegistro">
+            <button type="button" class="tarjeta-opcion opcion-crear" id="btnAbrirRegistro">
 
                 <div class="opcion-icono">➕</div>
 
@@ -37,8 +34,7 @@
             </button>
 
 
-            <a href="{{ url_for('clientes.directorio_clientes') }}"
-               class="tarjeta-opcion opcion-consultar">
+            <a href="{{ url_for('clientes.directorio_clientes') }}" class="tarjeta-opcion opcion-consultar">
 
                 <div class="opcion-icono">🔍</div>
 
@@ -77,9 +73,7 @@
 
             <h3>👤 Registrar Nuevo Cliente</h3>
 
-            <button type="button"
-                    class="btn-cerrar"
-                    id="btnCerrarRegistro">
+            <button type="button" class="btn-cerrar" id="btnCerrarRegistro">
                 &times;
             </button>
 
@@ -93,12 +87,8 @@
 
                 <label for="nombre">Nombre completo:</label>
 
-                <input type="text"
-                       id="nombre"
-                       name="nombre"
-                       maxlength="60"
-                       placeholder="Ingrese el nombre completo"
-                       required>
+                <input type="text" id="nombre" name="nombre" maxlength="60" placeholder="Ingrese el nombre completo"
+                    required>
 
             </div>
 
@@ -110,29 +100,14 @@
 
                     <label for="tipo_documento">Tipo de documento:</label>
 
-                    <select id="tipo_documento"
-                            name="tipo_documento"
-                            required>
+                    <select id="tipo_documento" name="tipo_documento" required>
 
-                        <option value="CC" selected>
-                            Cédula de ciudadanía
-                        </option>
-
-                        <option value="CE">
-                            Cédula de extranjería
-                        </option>
-
-                        <option value="NIT">
-                            NIT
-                        </option>
-
-                        <option value="TI">
-                            Tarjeta de identidad
-                        </option>
-
-                        <option value="PP">
-                            Pasaporte
-                        </option>
+                        <option value="">Seleccionar tipo</option>
+                        <option value="CC">Cédula de ciudadanía</option>
+                        <option value="CE">Cédula de extranjería</option>
+                        <option value="NIT">NIT</option>
+                        <option value="TI">Tarjeta de identidad</option>
+                        <option value="PP">Pasaporte</option>
 
                     </select>
 
@@ -143,12 +118,8 @@
 
                     <label for="documento">Número de documento:</label>
 
-                    <input type="text"
-                           id="documento"
-                           name="documento"
-                           maxlength="20"
-                           placeholder="Número de documento"
-                           required>
+                    <input type="text" id="documento" name="documento" maxlength="20" placeholder="Número de documento"
+                        required>
 
                 </div>
 
@@ -160,12 +131,7 @@
 
                 <label for="correo">Correo electrónico:</label>
 
-                <input type="email"
-                       id="correo"
-                       name="correo"
-                       maxlength="60"
-                       placeholder="ejemplo@correo.com"
-                       required>
+                <input type="email" id="correo" name="correo" maxlength="60" placeholder="ejemplo@correo.com" required>
 
             </div>
 
@@ -175,11 +141,7 @@
 
                 <label for="telefono">Teléfono:</label>
 
-                <input type="tel"
-                       id="telefono"
-                       name="telefono"
-                       maxlength="15"
-                       placeholder="Número de contacto">
+                <input type="tel" id="telefono" name="telefono" maxlength="15" placeholder="Número de contacto">
 
             </div>
 
@@ -187,14 +149,11 @@
             <!-- BOTONES -->
             <div class="modal-footer">
 
-                <button type="button"
-                        class="btn btn-cancelar"
-                        id="btnCancelarRegistro">
+                <button type="button" class="btn btn-cancelar" id="btnCancelarRegistro">
                     Cancelar
                 </button>
 
-                <button type="submit"
-                        class="btn btn-guardar">
+                <button type="submit" class="btn btn-guardar">
                     Guardar Cliente
                 </button>
 

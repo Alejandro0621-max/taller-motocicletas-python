@@ -1,4 +1,5 @@
 from conexion import obtener_conexion
+from werkzeug.security import generate_password_hash
 
 
 # Funcion para consultar clientes
@@ -49,32 +50,85 @@ def contar_clientes():
 
     finally:
         conexion.close()
+        
 
-# Funcion para registrar nuevos clientes
+# Funcion para registrar nuevos clientes y crear su usuario
 def registrar_cliente(nombre, tipo_documento, documento, correo, telefono):
 
+    # Normalizar los datos
+    nombre = nombre.strip().capitalize()
+    tipo_documento = tipo_documento.strip().upper()
+    documento = str(documento).strip()
+    correo = correo.strip().lower()
+
+    # Validar los datos necesarios
+    if not all([nombre, tipo_documento, documento, correo]):
+        raise ValueError(
+            "Nombre, tipo de documento, documento y correo son obligatorios."
+        )
+
+    # La contraseña inicial será el número de documento.
+    password_hash = generate_password_hash(documento)
+
     conexion = obtener_conexion()
+    cursor = None
 
     try:
         cursor = conexion.cursor()
 
+        # Registrar el cliente y obtener su identificador.
         cursor.execute("""
             INSERT INTO Clientes
-            (nombre, tipo_documento, documento, correo, telefono)
-
+            (
+                nombre,
+                tipo_documento,
+                documento,
+                correo,
+                telefono
+            )
             OUTPUT INSERTED.id_cliente
-
             VALUES (?, ?, ?, ?, ?)
-        """, (nombre, tipo_documento, documento, correo, telefono))
+        """, (
+            nombre,
+            tipo_documento,
+            documento,
+            correo,
+            telefono
+        ))
 
         id_cliente = cursor.fetchone()[0]
 
+        # Crear automáticamente su usuario.
+        cursor.execute("""
+            INSERT INTO Usuarios
+            (
+                nombre_usuario,
+                password_hash,
+                id_cliente
+            )
+            VALUES (?, ?, ?)
+        """, (
+            correo,
+            password_hash,
+            id_cliente
+        ))
+
+        # Confirmar ambas operaciones.
         conexion.commit()
 
         return id_cliente
 
+    except Exception:
+        # Si falla cualquiera de las dos inserciones, se revierte toda la transacción.
+        conexion.rollback()
+        raise
+
     finally:
+        if cursor:
+            cursor.close()
+
         conexion.close()
+
 
 
 #Funcion para actualizar cliente

@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Iniciar sesión - Taller de motocicletas</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+
+<body>
+
+    <main class="login-contenedor">
+
+        <section class="login-tarjeta">
+
+            <div class="login-encabezado">
+
+                <div class="login-icono">🏍️</div>
+
+                <h1>Sistema de Gestión</h1>
+
+                <p>Taller de motocicletas</p>
+
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('usuarios.login') }}">
+
+                <h2>Iniciar sesión</h2>
+
+                <p class="login-descripcion">
+                    Ingresa tus credenciales para continuar.
+                </p>
+
+                {% with mensajes = get_flashed_messages(with_categories=true) %}
+
+                    {% for categoria, mensaje in mensajes %}
+
+                        <div class="mensaje-error">
+                            {{ mensaje }}
+                        </div>
+
+                    {% endfor %}
+
+                {% endwith %}
+
+                <div class="form-grupo">
+
+                    <label for="perfil">Tipo de usuario</label>
+
+                    <select id="perfil" name="perfil" required>
+
+                        <option value="">Selecciona un perfil</option>
+
+                        <option value="propietario"
+                            {% if perfil_seleccionado == 'propietario' %}selected{% endif %}>
+                            Administrador
+                        </option>
+
+                        <option value="cliente"
+                            {% if perfil_seleccionado == 'cliente' %}selected{% endif %}>
+                            Cliente
+                        </option>
+
+                        <option value="vendedor"
+                            {% if perfil_seleccionado == 'vendedor' %}selected{% endif %}>
+                            Vendedor
+                        </option>
+
+                        <option value="mecanico"
+                            {% if perfil_seleccionado == 'mecanico' %}selected{% endif %}>
+                            Mecánico
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="form-grupo">
+
+                    <label for="nombre_usuario">Usuario</label>
+
+                    <input
+                        type="text"
+                        id="nombre_usuario"
+                        name="nombre_usuario"
+                        placeholder="Ingresa tu usuario"
+                        autocomplete="username"
+                        required
+                    >
+
+                </div>
+
+                <div class="form-grupo">
+
+                    <label for="contrasena">Contraseña</label>
+
+                    <input
+                        type="password"
+                        id="contrasena"
+                        name="contrasena"
+                        placeholder="Ingresa tu contraseña"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                </div>
+
+                <button type="submit" class="btn-login">
+                    Iniciar sesión
+                </button>
+
+            </form>
+
+            <footer class="login-footer">
+                Sistema de administración y facturación
+            </footer>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

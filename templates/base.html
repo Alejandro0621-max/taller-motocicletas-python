@@ -13,7 +13,9 @@
     <div class="contenedor">
         <!-- ENCABEZADO -->
         <header class="encabezado">
-            {% block header %}Bienvenido{% endblock %}
+            {% block header %}
+            Bienvenido, {{ session.get('nombre_usuario') }}
+            {% endblock %}
         </header>
 
         <!-- CUERPO DEL PROGRAMA -->
